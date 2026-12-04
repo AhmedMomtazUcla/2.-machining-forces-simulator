@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Machining Forces Simulator</title>
+<!-- Chart.js removed — charts rendered natively via Canvas 2D API -->
+<style>
+:root{
+  --bg:#0f1117;--surface:#1a1e2e;--card:#222740;--border:#2e3450;
+  --accent:#4f8ef7;--accent2:#f7764f;--accent3:#4ff7a0;--accent4:#f7e24f;
+  --text:#e8eaf6;--muted:#8892b0;
+  --fc:#4f8ef7;--ff:#f7764f;--ft:#4ff7a0;--fr:#f7e24f;
+  --radius:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,'SF Pro Display',BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh}
+.header{background:linear-gradient(135deg,#1a1e2e,#0f1117);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:12px}
+.header-icon{font-size:26px}
+.header h1{font-size:19px;font-weight:700;letter-spacing:-.3px}
+.header p{font-size:11px;color:var(--muted);margin-top:2px}
+.badge{background:var(--accent);color:#fff;border-radius:5px;padding:2px 7px;font-size:10px;font-weight:700;margin-left:6px}
+.layout{display:grid;grid-template-columns:320px 1fr;height:calc(100vh - 66px);overflow:hidden}
+/* ── SIDEBAR ── */
+.sidebar{background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:14px}
+.section-title{font-size:10px;font-weight:700;letter-spacing:1.1px;color:var(--muted);text-transform:uppercase;margin-bottom:7px}
+.divider{border:none;border-top:1px solid var(--border);margin:2px 0}
+/* Material grid */
+.material-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.mat-btn{background:var(--card);border:1.5px solid var(--border);color:var(--text);border-radius:8px;padding:7px 5px;cursor:pointer;font-size:11px;font-weight:600;text-align:center;transition:all .15s}
+.mat-btn:hover{border-color:var(--accent);color:var(--accent)}
+.mat-btn.active{background:rgba(79,142,247,.15);border-color:var(--accent);color:var(--accent)}
+.mat-icon{font-size:15px;display:block;margin-bottom:2px}
+/* Tool material */
+.tool-mat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.tm-btn{background:var(--card);border:1.5px solid var(--border);color:var(--muted);border-radius:7px;padding:5px 2px;cursor:pointer;font-size:9px;font-weight:700;text-align:center;transition:all .15s;line-height:1.3}
+.tm-btn:hover{border-color:#f7c94f;color:#f7c94f}
+.tm-btn.active{background:rgba(247,201,79,.15);border-color:#f7c94f;color:#f7c94f}
+/* Controls */
+.control-group{margin-bottom:11px}
+.control-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.control-label span{font-size:12px;color:var(--text)}
+.num-wrap{display:flex;align-items:center;gap:4px}
+.num-input{background:var(--card);border:1.5px solid var(--border);color:var(--accent);border-radius:5px;padding:2px 5px;font-size:11px;font-weight:700;width:66px;text-align:right;outline:none;-moz-appearance:textfield}
+.num-input:focus{border-color:var(--accent);background:var(--surface)}
+.num-input::-webkit-inner-spin-button,.num-input::-webkit-outer-spin-button{opacity:1;height:14px}
+.unit-lbl{font-size:10px;color:var(--muted);white-space:nowrap;min-width:28px}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:2px;background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--pct,50%),var(--border) var(--pct,50%),var(--border) 100%);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--accent);border:2px solid #fff;cursor:pointer;box-shadow:0 1px 5px rgba(79,142,247,.5)}
+/* Wear / fixture buttons */
+.wear-selector,.fix-selector-row{display:flex;gap:5px}
+.wear-btn{flex:1;background:var(--card);border:1.5px solid var(--border);color:var(--muted);border-radius:7px;padding:5px 3px;cursor:pointer;font-size:10px;font-weight:600;text-align:center;transition:all .15s}
+.wear-btn.active{background:rgba(247,118,79,.15);border-color:var(--accent2);color:var(--accent2)}
+.fix-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.fix-btn{background:var(--card);border:1.5px solid var(--border);color:var(--muted);border-radius:7px;padding:5px 3px;cursor:pointer;font-size:9px;font-weight:700;text-align:center;transition:all .15s;line-height:1.4}
+.fix-btn:hover{border-color:#a78bfa;color:#a78bfa}
+.fix-btn.active{background:rgba(167,139,250,.15);border-color:#a78bfa;color:#a78bfa}
+/* Speed warning */
+.speed-warn{display:none;background:rgba(247,118,79,.12);border:1px solid rgba(247,118,79,.35);color:var(--accent2);border-radius:5px;padding:4px 8px;font-size:9px;margin-top:5px}
+.speed-warn.show{display:block}
+/* Force & clamp cards */
+.results-strip{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.force-card{background:var(--card);border-radius:9px;padding:9px 11px;border-left:3px solid transparent;transition:all .2s}
+.force-card.fc{border-left-color:var(--fc)}
+.force-card.ff{border-left-color:var(--ff)}
+.force-card.ft{border-left-color:var(--ft)}
+.force-card.fr{border-left-color:var(--fr);background:rgba(247,226,79,.06)}
+.force-label{font-size:10px;color:var(--muted);font-weight:600}
+.force-value{font-size:19px;font-weight:800;margin-top:2px}
+.force-value.fc{color:var(--fc)}.force-value.ff{color:var(--ff)}.force-value.ft{color:var(--ft)}.force-value.fr{color:var(--fr)}
+.force-unit{font-size:10px;color:var(--muted)}
+.clamp-strip{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:4px}
+.clamp-card{background:var(--card);border-radius:9px;padding:9px 11px;border-left:3px solid #a78bfa}
+.clamp-card.total{border-left-color:#f472b6;background:rgba(244,114,182,.06);grid-column:span 2;display:flex;align-items:center;justify-content:space-between}
+.clamp-label{font-size:10px;color:var(--muted);font-weight:600}
+.clamp-value{font-size:17px;font-weight:800;color:#a78bfa;margin-top:2px}
+.clamp-value.total-v{color:#f472b6;font-size:20px}
+.clamp-unit{font-size:10px;color:var(--muted)}
+.safe-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:6px;font-size:10px;font-weight:700}
+.safe-ok{background:rgba(79,247,160,.12);color:#4ff7a0;border:1px solid rgba(79,247,160,.3)}
+.safe-warn{background:rgba(247,226,79,.12);color:#f7e24f;border:1px solid rgba(247,226,79,.3)}
+.safe-fail{background:rgba(247,118,79,.15);color:#f7764f;border:1px solid rgba(247,118,79,.3)}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border)}
+.stat-row:last-child{border:none}
+.stat-key{font-size:11px;color:var(--muted)}
+.stat-val{font-size:12px;font-weight:700;color:var(--text)}
+/* Main panel */
+.main-panel{overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+.canvas-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.viz-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.viz-title{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:5px}
+.viz-title::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+canvas.scene{border-radius:7px;background:#0a0c14;display:block}
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chart-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.chart-canvas-wrap{position:relative;height:155px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.legend-item{display:flex;align-items:center;gap:4px;font-size:9px;color:var(--muted)}
+.legend-dot{width:7px;height:7px;border-radius:50%}
+.info-bar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px}
+.info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.info-item{text-align:center}
+.info-item-label{font-size:10px;color:var(--muted);margin-bottom:2px}
+.info-item-value{font-size:14px;font-weight:700}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-icon">⚙️</div>
+  <div>
+    <h1>Machining Forces Simulator <span class="badge">PHYSICS</span></h1>
+    <p>Kienzle force model · Merchant's Circle · Real-time cutting dynamics</p>
+  </div>
+</div>
+<div class="layout">
+<!-- ══ SIDEBAR ══ -->
+<div class="sidebar">
+
+  <!-- Material -->
+  <div>
+    <div class="section-title">Workpiece Material</div>
+    <div class="material-grid" id="matGrid">
+      <button class="mat-btn active" data-mat="mild_steel"><span class="mat-icon">🔩</span>Mild Steel</button>
+      <button class="mat-btn" data-mat="hardened_steel"><span class="mat-icon">🛡️</span>Hard Steel</button>
+      <button class="mat-btn" data-mat="aluminum"><span class="mat-icon">🪙</span>Aluminum</button>
+      <button class="mat-btn" data-mat="titanium"><span class="mat-icon">🚀</span>Titanium</button>
+      <button class="mat-btn" data-mat="cast_iron"><span class="mat-icon">⚫</span>Cast Iron</button>
+      <button class="mat-btn" data-mat="copper"><span class="mat-icon">🟠</span>Copper</button>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- Cutting Parameters (no Vc) -->
+  <div>
+    <div class="section-title">Cutting Parameters</div>
+    <div class="control-group">
+      <div class="control-label">
+        <span>Spindle Speed N</span>
+        <div class="num-wrap"><input type="number" class="num-input" id="rpmNum" value="3200" min="100" max="30000" step="50"><span class="unit-lbl">RPM</span></div>
+      </div>
+      <input type="range" id="rpm" min="100" max="30000" value="3200" step="50"/>
+    </div>
+    <div class="control-group">
+      <div class="control-label">
+        <span>Feed Rate f</span>
+        <div class="num-wrap"><input type="number" class="num-input" id="feedNum" value="640" min="1" max="5000" step="1"><span class="unit-lbl">mm/min</span></div>
+      </div>
+      <input type="range" id="feed" min="1" max="5000" value="640" step="1"/>
+    </div>
+    <div class="control-group">
+      <div class="control-label">
+        <span>Depth of Cut a<sub>p</sub></span>
+        <div class="num-wrap"><input type="number" class="num-input" id="apNum" value="2.00" min="0.01" max="10" step="0.01"><span class="unit-lbl">mm</span></div>
+      </div>
+      <input type="range" id="ap" min="0.01" max="10" value="2.00" step="0.01"/>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- Tool Material -->
+  <div>
+    <div class="section-title">Cutting Tool Material</div>
+    <div class="tool-mat-grid" id="tmGrid">
+      <button class="tm-btn" data-tm="hss">🔧<br>HSS</button>
+      <button class="tm-btn active" data-tm="carbide">⚙️<br>Carbide</button>
+      <button class="tm-btn" data-tm="cermet">🔵<br>Cermet</button>
+      <button class="tm-btn" data-tm="cbn">💎<br>CBN</button>
+      <button class="tm-btn" data-tm="pcd">✨<br>PCD</button>
+    </div>
+    <div class="speed-warn" id="speedWarn">⚠️ Speed exceeds recommended limit for tool material</div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- Tool Geometry -->
+  <div>
+    <div class="section-title">Tool Geometry</div>
+    <div class="control-group">
+      <div class="control-label">
+        <span>Rake Angle γ</span>
+        <div class="num-wrap"><input type="number" class="num-input" id="rakeNum" value="10" min="-15" max="30" step="1"><span class="unit-lbl">°</span></div>
+      </div>
+      <input type="range" id="rake" min="-15" max="30" value="10" step="1"/>
+    </div>
+    <div class="control-group">
+      <div class="control-label">
+        <span>Clearance Angle α</span>
+        <div class="num-wrap"><input type="number" class="num-input" id="clearNum" value="8" min="3" max="20" step="1"><span class="unit-lbl">°</span></div>
+      </div>
+      <input type="range" id="clear" min="3" max="20" value="8" step="1"/>
+    </div>
+    <div class="control-group">
+      <div class="control-label">
+        <span>Edge Friction μ</span>
+        <div class="num-wrap"><input type="number" class="num-input" id="muNum" value="0.30" min="0.10" max="0.80" step="0.01"><span class="unit-lbl"></span></div>
+      </div>
+      <input type="range" id="mu" min="0.10" max="0.80" value="0.30" step="0.01"/>
+    </div>
+    <div class="control-group">
+      <div class="control-label">
+        <span>Number of Flutes z</span>
+        <div class="num-wrap"><input type="number" class="num-input" id="flutesNum" value="4" min="1" max="8" step="1"><span class="unit-lbl">fl</span></div>
+      </div>
+      <input type="range" id="flutes" min="1" max="8" value="4" step="1"/>
+    </div>
+    <div class="control-group">
+      <div class="control-label">
+        <span>Tool Diameter D</span>
+        <div class="num-wrap"><input type="number" class="num-input" id="diamNum" value="20" min="1" max="80" step="0.5"><span class="unit-lbl">mm</span></div>
+      </div>
+      <input type="range" id="diameter" min="1" max="80" value="20" step="0.5"/>
+    </div>
+    <div class="control-group">
+      <div class="control-label">
+        <span>Tool Overhang L</span>
+        <div class="num-wrap"><input type="number" class="num-input" id="ovhNum" value="60" min="5" max="200" step="1"><span class="unit-lbl">mm</span></div>
+      </div>
+      <input type="range" id="overhang" min="5" max="200" value="60" step="1"/>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- Workpiece Dimensions -->
+  <div>
+    <div class="section-title">Workpiece Dimensions</div>
+    <div class="control-group">
+      <div class="control-label">
+        <span>Block Length</span>
+        <div class="num-wrap"><input type="number" class="num-input" id="blockLNum" value="152" min="1" max="400" step="0.01"><span class="unit-lbl">mm</span></div>
+      </div>
+      <input type="range" id="blockL" min="1" max="400" value="152" step="0.01"/>
+    </div>
+    <div class="control-group">
+      <div class="control-label">
+        <span>Block Width</span>
+        <div class="num-wrap"><input type="number" class="num-input" id="blockWNum" value="96" min="1" max="400" step="0.01"><span class="unit-lbl">mm</span></div>
+      </div>
+      <input type="range" id="blockW" min="1" max="400" value="96" step="0.01"/>
+    </div>
+    <div class="control-group">
+      <div class="control-label">
+        <span>Block Height</span>
+        <div class="num-wrap"><input type="number" class="num-input" id="blockHNum" value="30" min="1" max="200" step="0.01"><span class="unit-lbl">mm</span></div>
+      </div>
+      <input type="range" id="blockH" min="1" max="200" value="30" step="0.01"/>
+    </div>
+    <div class="control-group">
+      <div class="control-label">
+        <span>Rod Length</span>
+        <div class="num-wrap"><input type="number" class="num-input" id="rodLNum" value="52" min="1" max="200" step="0.01"><span class="unit-lbl">mm</span></div>
+      </div>
+      <input type="range" id="rodL" min="1" max="200" value="52" step="0.01"/>
+    </div>
+    <div class="control-group">
+      <div class="control-label">
+        <span>Rod Diameter</span>
+        <div class="num-wrap"><input type="number" class="num-input" id="rodDNum" value="20" min="1" max="80" step="0.01"><span class="unit-lbl">mm</span></div>
+      </div>
+      <input type="range" id="rodD" min="1" max="80" value="20" step="0.01"/>
+    </div>
+    <div class="control-group">
+      <div class="control-label">
+        <span>Rod Spacing (C–C)</span>
+        <div class="num-wrap"><input type="number" class="num-input" id="rodSpacingNum" value="44" min="1" max="350" step="0.01"><span class="unit-lbl">mm</span></div>
+      </div>
+      <input type="range" id="rodSpacing" min="1" max="350" value="44" step="0.01"/>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- Tool Wear -->
+  <div>
+    <div class="section-title">Tool Wear Condition</div>
+    <div class="wear-selector">
+      <button class="wear-btn active" data-wear="1.0">🟢 Fresh</button>
+      <button class="wear-btn" data-wear="1.25">🟡 Worn</button>
+      <button class="wear-btn" data-wear="1.60">🔴 Severe</button>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- Fixture -->
+  <div>
+    <div class="section-title">Fixture &amp; Clamping Setup</div>
+    <div class="fix-grid" id="fixGrid">
+      <button class="fix-btn" data-fix="strap">🔧 Strap<br><span style="font-size:9px;opacity:.7">μ=0.15</span></button>
+      <button class="fix-btn active" data-fix="vise">🗜️ Vise<br><span style="font-size:9px;opacity:.7">μ=0.35</span></button>
+      <button class="fix-btn" data-fix="serrated">⚙️ Serrated<br><span style="font-size:9px;opacity:.7">μ=0.55</span></button>
+      <button class="fix-btn" data-fix="vacuum">💨 Vacuum<br><span style="font-size:9px;opacity:.7">μ=0.70</span></button>
+      <button class="fix-btn" data-fix="spring" style="grid-column:span 2">🌀 Spring-Loaded<br><span style="font-size:9px;opacity:.7">μ=0.30 · consistent preload</span></button>
+    </div>
+    <div style="margin-top:10px">
+      <div class="control-group">
+        <div class="control-label">
+          <span>Number of Clamps</span>
+          <div class="num-wrap"><input type="number" class="num-input" id="nClampsNum" value="4" min="1" max="8" step="1"><span class="unit-lbl">clamps</span></div>
+        </div>
+        <input type="range" id="nClamps" min="1" max="8" value="4" step="1"/>
+      </div>
+      <div class="control-group">
+        <div class="control-label">
+          <span>Safety Factor SF</span>
+          <div class="num-wrap"><input type="number" class="num-input" id="sfNum" value="1.2" min="1.0" max="4.0" step="0.1"><span class="unit-lbl">×</span></div>
+        </div>
+        <input type="range" id="sf" min="1.0" max="4.0" value="1.2" step="0.1"/>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- Computed Forces -->
+  <div>
+    <div class="section-title">Computed Forces</div>
+    <div class="results-strip">
+      <div class="force-card fc"><div class="force-label">Cutting Force Fc</div><div class="force-value fc" id="fcVal">—</div><div class="force-unit">N</div></div>
+      <div class="force-card ff"><div class="force-label">Feed Force Ff</div><div class="force-value ff" id="ffVal">—</div><div class="force-unit">N</div></div>
+      <div class="force-card ft"><div class="force-label">Thrust Force Ft</div><div class="force-value ft" id="ftVal">—</div><div class="force-unit">N</div></div>
+      <div class="force-card fr"><div class="force-label">Resultant Fr</div><div class="force-value fr" id="frVal">—</div><div class="force-unit">N</div></div>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- Clamping Forces -->
+  <div>
+    <div class="section-title">Clamping Forces Required</div>
+    <div class="clamp-strip">
+      <div class="clamp-card"><div class="clamp-label">Anti-Slide / Clamp</div><div class="clamp-value" id="fclSlideVal">—</div><div class="clamp-unit">N</div></div>
+      <div class="clamp-card"><div class="clamp-label">Anti-Lift / Clamp</div><div class="clamp-value" id="fclLiftVal">—</div><div class="clamp-unit">N</div></div>
+      <div class="clamp-card"><div class="clamp-label">Required / Clamp</div><div class="clamp-value" id="fclPerVal">—</div><div class="clamp-unit">N</div></div>
+      <div class="clamp-card"><div class="clamp-label">Fixture μ</div><div class="clamp-value" id="fclMuVal">—</div><div class="clamp-unit">coeff.</div></div>
+      <div class="clamp-card total">
+        <div><div class="clamp-label">Total Clamping Force</div><div class="clamp-value total-v" id="fclTotalVal">—</div><div class="clamp-unit">N</div></div>
+        <div id="safeBadge" class="safe-badge safe-ok">✅ Safe</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- Derived Parameters -->
+  <div>
+    <div class="section-title">Derived Parameters</div>
+    <div class="stat-row"><span class="stat-key">Cutting Speed vc</span><span class="stat-val" id="vcDerived">—</span></div>
+    <div class="stat-row"><span class="stat-key">Shear Angle φ</span><span class="stat-val" id="phiVal">—</span></div>
+    <div class="stat-row"><span class="stat-key">Cutting Power Pc</span><span class="stat-val" id="pcVal">—</span></div>
+    <div class="stat-row"><span class="stat-key">Specific Force kc</span><span class="stat-val" id="kcVal">—</span></div>
+    <div class="stat-row"><span class="stat-key">Chip Thick. Ratio r</span><span class="stat-val" id="rVal">—</span></div>
+    <div class="stat-row"><span class="stat-key">Chip Load fz</span><span class="stat-val" id="fzVal">—</span></div>
+    <div class="stat-row"><span class="stat-key">Tool Deflection δ</span><span class="stat-val" id="deflVal">—</span></div>
+    <div class="stat-row"><span class="stat-key">θ Fc–Ft plane</span><span class="stat-val" id="thetaCtVal">—</span></div>
+    <div class="stat-row"><span class="stat-key">θ Fc–Ff plane</span><span class="stat-val" id="thetaCfVal">—</span></div>
+    <div class="stat-row"><span class="stat-key">θ 3D (from Fc axis)</span><span class="stat-val" id="theta3dVal">—</span></div>
+    <div class="stat-row"><span class="stat-key">Cutting Temp. ≈</span><span class="stat-val" id="tempVal">—</span></div>
+  </div>
+
+</div><!-- /sidebar -->
+
+<!-- ══ MAIN PANEL ══ -->
+<div class="main-panel">
+  <div class="canvas-row">
+    <div class="viz-card">
+      <div class="viz-title">Machining Scene — Force Vectors</div>
+      <canvas id="sceneCanvas" class="scene" width="440" height="290"></canvas>
+      <div class="legend" style="margin-top:8px">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--fc)"></div>Fc (cutting)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--ff)"></div>Ff (feed)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--ft)"></div>Ft (thrust)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--fr)"></div>Fr (resultant)</div>
+      </div>
+    </div>
+    <div class="viz-card">
+      <div class="viz-title">Merchant's Circle</div>
+      <canvas id="merchantCanvas" class="scene" width="440" height="290"></canvas>
+      <div class="legend" style="margin-top:8px">
+        <div class="legend-item"><div class="legend-dot" style="background:#a78bfa"></div>φ shear angle</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f472b6"></div>λ friction angle</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>γ rake angle</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-row">
+    <div class="chart-card">
+      <div class="viz-title">Forces vs. Feed Rate</div>
+      <div class="chart-canvas-wrap"><canvas id="chartFeed" width="440" height="155" style="width:100%;display:block;border-radius:5px"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="viz-title">Forces vs. Depth of Cut</div>
+      <div class="chart-canvas-wrap"><canvas id="chartAp" width="440" height="155" style="width:100%;display:block;border-radius:5px"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-row">
+    <div class="chart-card">
+      <div class="viz-title">Tool Deflection δ vs. Overhang L</div>
+      <div class="chart-canvas-wrap"><canvas id="chartDeflL" width="440" height="155" style="width:100%;display:block;border-radius:5px"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="viz-title">Tool Deflection δ vs. Spindle Speed N</div>
+      <div class="chart-canvas-wrap"><canvas id="chartDeflN" width="440" height="155" style="width:100%;display:block;border-radius:5px"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-row">
+    <div class="chart-card">
+      <div class="viz-title">Tool Deflection δ vs. Feed Rate f</div>
+      <div class="chart-canvas-wrap"><canvas id="chartDeflF" width="440" height="155" style="width:100%;display:block;border-radius:5px"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="viz-title">Tool Deflection δ vs. Depth of Cut</div>
+      <div class="chart-canvas-wrap"><canvas id="chartDeflAp" width="440" height="155" style="width:100%;display:block;border-radius:5px"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Clamping Force Sensitivity Charts -->
+  <div class="chart-row-3">
+    <div class="chart-card">
+      <div class="viz-title">Clamping Force vs. Spindle Speed N</div>
+      <div class="chart-canvas-wrap"><canvas id="chartClampN" width="380" height="155" style="width:100%;display:block;border-radius:5px"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="viz-title">Clamping Force vs. Feed Rate f</div>
+      <div class="chart-canvas-wrap"><canvas id="chartClampF" width="380" height="155" style="width:100%;display:block;border-radius:5px"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="viz-title">Clamping Force vs. Depth of Cut</div>
+      <div class="chart-canvas-wrap"><canvas id="chartClampAp" width="380" height="155" style="width:100%;display:block;border-radius:5px"></canvas></div>
+    </div>
+  </div>
+
+  <div class="viz-card">
+    <div class="viz-title">Fixture &amp; Clamping Diagram — Force Balance</div>
+    <canvas id="clampCanvas" class="scene" width="880" height="210" style="width:100%"></canvas>
+    <div class="legend" style="margin-top:8px">
+      <div class="legend-item"><div class="legend-dot" style="background:#a78bfa"></div>Clamping force</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--fc)"></div>Fc</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--ff)"></div>Ff</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--ft)"></div>Ft</div>
+    </div>
+  </div>
+
+  <div class="viz-card">
+    <div class="viz-title">Workpiece Top View — Clamp Layout &amp; Locators</div>
+    <canvas id="topViewCanvas" class="scene" width="880" height="310" style="width:100%"></canvas>
+    <div class="legend" style="margin-top:8px">
+      <div class="legend-item"><div class="legend-dot" style="background:#a78bfa"></div>Clamp</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#f7e24f"></div>Locator (3-2-1)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--fc)"></div>Fc</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--ff)"></div>Ff</div>
+    </div>
+  </div>
+
+  <div class="info-bar">
+    <div class="section-title" style="margin-bottom:8px">Material &amp; Tool Properties</div>
+    <div class="info-grid">
+      <div class="info-item"><div class="info-item-label">kc1 (N/mm²)</div><div class="info-item-value" id="kc1Disp">—</div></div>
+      <div class="info-item"><div class="info-item-label">mc exponent</div><div class="info-item-value" id="mcDisp">—</div></div>
+      <div class="info-item"><div class="info-item-label">Hardness HB</div><div class="info-item-value" id="hbDisp">—</div></div>
+      <div class="info-item"><div class="info-item-label">Tool Material</div><div class="info-item-value" id="tmDisp">—</div></div>
+    </div>
+  </div>
+</div><!-- /main-panel -->
+</div><!-- /layout -->
+
+<script>
+// ── Safari polyfill: ctx.roundRect() requires Safari 15.4+ ──────────────────
+// This shim makes it work on ALL Safari / WebKit versions.
+if(!CanvasRenderingContext2D.prototype.roundRect){
+  CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){
+    if(r===undefined)r=0;
+    if(typeof r==='object')r=Array.isArray(r)?r[0]:r;
+    r=Math.min(Math.abs(r),Math.abs(w)/2,Math.abs(h)/2);
+    this.moveTo(x+r,y);
+    this.lineTo(x+w-r,y);
+    this.quadraticCurveTo(x+w,y,x+w,y+r);
+    this.lineTo(x+w,y+h-r);
+    this.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    this.lineTo(x+r,y+h);
+    this.quadraticCurveTo(x,y+h,x,y+h-r);
+    this.lineTo(x,y+r);
+    this.quadraticCurveTo(x,y,x+r,y);
+    this.closePath();
+  };
+}
+// ─────────────────────────────────────────────────────────────────────────────
+// DATABASES
+// ─────────────────────────────────────────────────────────────────────────────
+const MATERIALS = {
+  mild_steel:     {name:"Mild Steel",   kc1:1500,mc:.25,hb:160,color:"#4f8ef7"},
+  hardened_steel: {name:"Hard Steel",   kc1:2600,mc:.20,hb:380,color:"#a78bfa"},
+  aluminum:       {name:"Aluminum",     kc1:700, mc:.25,hb:80, color:"#4ff7a0"},
+  titanium:       {name:"Titanium",     kc1:1900,mc:.22,hb:300,color:"#f7e24f"},
+  cast_iron:      {name:"Cast Iron",    kc1:1100,mc:.20,hb:220,color:"#f7764f"},
+  copper:         {name:"Copper",       kc1:900, mc:.24,hb:90, color:"#f472b6"},
+};
+const TOOL_MATS = {
+  hss:     {name:"HSS",     mu_f:1.30,kc_f:1.05,max_vc:80  },
+  carbide: {name:"Carbide", mu_f:1.00,kc_f:1.00,max_vc:400 },
+  cermet:  {name:"Cermet",  mu_f:0.85,kc_f:0.95,max_vc:350 },
+  cbn:     {name:"CBN",     mu_f:0.70,kc_f:0.90,max_vc:600 },
+  pcd:     {name:"PCD",     mu_f:0.45,kc_f:0.85,max_vc:1500},
+};
+const FIXTURE_MU={strap:.15,vise:.35,serrated:.55,vacuum:.70,spring:.30};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────────────────────────
+let state={
+  mat:"mild_steel", toolMat:"carbide",
+  rpm:3200, feed:640, ap:2.0,
+  rake:10, clear:8, mu:.30,
+  flutes:4, diameter:20, overhang:60,
+  wear:1.0,
+  blockL:152, blockW:96, blockH:30, rodL:52, rodD:20, rodSpacing:44,
+  n_clamps:4, SF:1.2, fixture:"vise",
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PHYSICS ENGINE
+// ─────────────────────────────────────────────────────────────────────────────
+function compute(s){
+  const mat=MATERIALS[s.mat];
+  const tm=TOOL_MATS[s.toolMat];
+  // Derive vc from RPM and tool diameter
+  const vc=(Math.PI*s.diameter*s.rpm)/1000; // m/min
+  // feed is in mm/min; convert to feed per rev, then per tooth
+  const fz = s.rpm > 0 ? (s.feed / s.rpm) / s.flutes : 0.001;
+  const h=fz, b=s.ap;
+  const mu=Math.min(.80, s.mu*tm.mu_f);
+  // Taylor-type velocity correction: higher vc → material softens slightly → lower kc
+  const vc_corr = vc > 0 ? Math.pow(100/vc, 0.08) : 1;
+  const kc=mat.kc1*Math.pow(h,-(mat.mc))*s.wear*tm.kc_f*vc_corr;
+  const Fc=kc*b*h;
+  const Ff=Fc*(.2+.5*mu);
+  const Ft=Fc*(.25+.55*mu);
+  const Fr=Math.sqrt(Fc*Fc+Ff*Ff+Ft*Ft);
+  const theta_ct=Math.atan2(Ft,Fc)*180/Math.PI;
+  const theta_cf=Math.atan2(Ff,Fc)*180/Math.PI;
+  const theta_3d=Math.acos(Fc/Fr)*180/Math.PI;
+  const gamma=s.rake*Math.PI/180;
+  const lambda=Math.atan(mu);
+  const phi=Math.PI/4+gamma/2-lambda/2;
+  const r_chip=Math.cos(phi-gamma)/Math.sin(phi);
+  const E_carbide=600000;
+  const I_tool=Math.PI*Math.pow(s.diameter,4)/64;
+  const defl=(Fc*Math.pow(s.overhang,3))/(3*E_carbide*I_tool);
+  const Pc=Fc*vc/60000;
+  const temp=150+.4*vc+200*mat.mc+50*s.ap;
+  const F_horiz=Math.sqrt(Fc*Fc+Ff*Ff);
+  const mu_f=FIXTURE_MU[s.fixture]!==undefined?FIXTURE_MU[s.fixture]:0.35;
+  const Fcl_slide=(F_horiz*s.SF)/(mu_f*s.n_clamps);
+  const Fcl_lift=(Ft*s.SF)/s.n_clamps;
+  const Fcl_per=Math.max(Fcl_slide,Fcl_lift);
+  const Fcl_total=Fcl_per*s.n_clamps;
+  const clamp_ok=s.SF>=1.2?"ok":s.SF>=1.05?"warn":"fail";
+  const speed_warn=vc>tm.max_vc;
+  return{
+    vc,kc,Fc,Ff,Ft,Fr,
+    theta_ct,theta_cf,theta_3d,
+    phi:phi*180/Math.PI,lambda:lambda*180/Math.PI,
+    r_chip,fz,defl,Pc,mat,tm,temp,
+    F_horiz,Fcl_slide,Fcl_lift,Fcl_per,Fcl_total,mu_f,clamp_ok,speed_warn
+  };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// UPDATE UI
+// ─────────────────────────────────────────────────────────────────────────────
+const fmt=(n,d=0)=>n.toFixed(d);
+function updateUI(){
+  const r=compute(state);
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  set("fcVal",fmt(r.Fc,1)); set("ffVal",fmt(r.Ff,1)); set("ftVal",fmt(r.Ft,1)); set("frVal",fmt(r.Fr,1));
+  set("vcDerived",fmt(r.vc,1)+" m/min");
+  set("phiVal",fmt(r.phi,1)+"°");
+  set("pcVal",fmt(r.Pc,2)+" kW");
+  set("kcVal",fmt(r.kc,0)+" N/mm²");
+  set("rVal",fmt(r.r_chip,3));
+  set("fzVal",r.fz.toFixed(3)+" mm/tooth");
+  set("deflVal",r.defl<.001?(r.defl*1000).toFixed(2)+" μm":r.defl.toFixed(4)+" mm");
+  set("thetaCtVal",fmt(r.theta_ct,1)+"°");
+  set("thetaCfVal",fmt(r.theta_cf,1)+"°");
+  set("theta3dVal",fmt(r.theta_3d,1)+"°");
+  set("tempVal",fmt(r.temp,0)+" °C");
+  set("kc1Disp",r.mat.kc1); set("mcDisp",r.mat.mc); set("hbDisp",r.mat.hb);
+  set("tmDisp",r.tm.name);
+  set("fclSlideVal",fmt(r.Fcl_slide,1)); set("fclLiftVal",fmt(r.Fcl_lift,1));
+  set("fclPerVal",fmt(r.Fcl_per,1)); set("fclMuVal",r.mu_f.toFixed(2));
+  set("fclTotalVal",fmt(r.Fcl_total,1));
+  const badge=document.getElementById("safeBadge");
+  badge.className="safe-badge safe-"+(r.clamp_ok==="ok"?"ok":r.clamp_ok==="warn"?"warn":"fail");
+  badge.textContent=r.clamp_ok==="ok"?"✅ Safe":r.clamp_ok==="warn"?"⚠️ Marginal":"🚨 Unsafe";
+  const warn=document.getElementById("speedWarn");
+  warn.classList.toggle("show",r.speed_warn);
+  drawScene(r); drawMerchant(r); drawClamp(r); drawTopView(r); updateCharts(); drawDeflCharts(); drawClampCharts();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GEOMETRY HELPERS (dynamic from state)
+// ─────────────────────────────────────────────────────────────────────────────
+function getGeo(){
+  const BW=state.blockL/2, BD=state.blockW/2, BH=state.blockH;
+  const RL=state.rodL, RR=state.rodD/2;
+  const RZ=0;
+
+  // Rod positions — use rodSpacing (C–C), clamped so rods stay inside the block
+  const halfSpacing=Math.min(state.rodSpacing/2, BW-RR-4);
+  const R1x=-halfSpacing, R2x=halfSpacing;
+
+  // ── CLAMP geometry — scales with rod size and block ───────────────────────
+  // Contact face: just touching the rod surface (+Z side)
+  const clampFZ = RZ + RR + 1;
+  // Body depth: proportional to rod diameter, bounded by block half-depth
+  const clampBodyDepth = Math.max(RR * 2.5, BD * 0.4, 8);
+  const clampBZ = clampFZ + clampBodyDepth;
+  // Width: spans both rods plus generous margin, capped at block width
+  const rodSpanHalf = halfSpacing + RR + Math.max(4, RR * 0.6);
+  const clampW = Math.min(Math.max(rodSpanHalf, BW * 0.5), BW * 0.97);
+  // Height: proportional to rod length (sits across the rod section)
+  const clampY1 = -RL + Math.max(2, RL * 0.08);
+  const clampY2 = clampY1 + RL * 0.82;
+
+  // ── DATUM block — mirrors the clamp, opposite side (−Z) ──────────────────
+  const datumFZ = -(RZ + RR + 1);           // contact face (−Z side)
+  const datumBZ = datumFZ - clampBodyDepth; // same depth as clamp
+
+  // ── SPRING geometry — behind the clamp ───────────────────────────────────
+  const springGap   = Math.max(1, clampBodyDepth * 0.08);
+  const springDepth = Math.max(RR * 2.5, clampBodyDepth * 1.3, 10);
+  const spZ1 = clampBZ + springGap;
+  const spZ2 = spZ1 + springDepth;
+  // Number of coils scales with spring depth
+  const nCoils = Math.max(4, Math.round(springDepth / 7));
+  // Coil amplitude scales with clamp width
+  const coilW  = Math.max(6, Math.min(clampW * 0.18, 22));
+
+  // Auto-scale: fit entire assembly (including spring) in view
+  const worldMax = Math.max(
+    state.blockL,
+    state.blockH + state.rodL + 40,
+    state.blockW + spZ2 * 1.5,
+    spZ2 * 2.2
+  );
+  const SC_base = Math.min(2.2, Math.max(0.45, 190/worldMax));
+
+  return {
+    BW, BD, BH, RL, RR, RZ, R1x, R2x,
+    clampFZ, clampBZ, clampBodyDepth, clampW, clampY1, clampY2,
+    datumFZ, datumBZ,
+    spZ1, spZ2, nCoils, coilW,
+    SC_base
+  };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SCENE CANVAS
+// ─────────────────────────────────────────────────────────────────────────────
+function drawScene(r){
+  const canvas=document.getElementById("sceneCanvas");
+  const ctx=canvas.getContext("2d");
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H); ctx.fillStyle="#0a0c14"; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle="rgba(255,255,255,0.04)"; ctx.lineWidth=1;
+  for(let x=0;x<W;x+=30){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=30){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  const g=getGeo();
+  const SC=g.SC_base*1.05, DZ=.50, AZ=Math.PI/6;
+  const ox=W*.36, oy=H*.62;
+  const p=(wx,wy,wz)=>({x:ox+(wx+wz*Math.cos(AZ)*DZ)*SC, y:oy+(-wy+wz*Math.sin(AZ)*DZ)*SC});
+  const fillFace=(pts,fill,stroke,lw=1.5)=>{
+    ctx.fillStyle=fill; ctx.strokeStyle=stroke; ctx.lineWidth=lw;
+    ctx.beginPath(); pts.forEach((pt,i)=>i===0?ctx.moveTo(pt.x,pt.y):ctx.lineTo(pt.x,pt.y));
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  };
+  const drawCyl=(cx,yBot,cz,r,h,col)=>{
+    const TL=p(cx-r,yBot+h,cz),TR=p(cx+r,yBot+h,cz),BL=p(cx-r,yBot,cz),BR=p(cx+r,yBot,cz);
+    const grd=ctx.createLinearGradient(TL.x,0,TR.x,0);
+    grd.addColorStop(0,col+"22");grd.addColorStop(.25,col+"77");grd.addColorStop(.5,col+"bb");grd.addColorStop(.75,col+"77");grd.addColorStop(1,col+"22");
+    fillFace([TL,TR,BR,BL],grd,col+"66",1);
+    ctx.fillStyle=col+"cc"; ctx.strokeStyle=col+"ee"; ctx.lineWidth=1;
+    ctx.beginPath();
+    for(let t=0;t<=2*Math.PI+.01;t+=.10){const pt=p(cx+r*Math.cos(t),yBot+h,cz+r*Math.sin(t));t===0?ctx.moveTo(pt.x,pt.y):ctx.lineTo(pt.x,pt.y);}
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle=col+"33"; ctx.strokeStyle=col+"55"; ctx.lineWidth=1;
+    ctx.beginPath();
+    for(let t=0;t<=Math.PI;t+=.10){const pt=p(cx+r*Math.cos(t),yBot,cz+r*Math.sin(t));t===0?ctx.moveTo(pt.x,pt.y):ctx.lineTo(pt.x,pt.y);}
+    ctx.lineTo(BL.x,BL.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+  };
+  const matCol=MATERIALS[state.mat].color;
+  const {BW,BD,BH,RL,RR,RZ,R1x,R2x,clampFZ,clampBZ,clampW,clampY1,clampY2,spZ1,spZ2,nCoils,coilW,datumFZ,datumBZ}=g;
+  const CC="#4a5a6e";
+  // 1. Spring
+  fillFace([p(-clampW,clampY1,spZ2),p(clampW,clampY1,spZ2),p(clampW,clampY2,spZ2),p(-clampW,clampY2,spZ2)],"#111520","#1e2336",1);
+  fillFace([p(-clampW,clampY2,spZ1),p(clampW,clampY2,spZ1),p(clampW,clampY2,spZ2),p(-clampW,clampY2,spZ2)],"#151820","#1e2336",1);
+  const nC=g.nCoils; // alias used by spring coil loop (coilW already in scope above)
+  ctx.strokeStyle="#f7e24fcc"; ctx.lineWidth=1.5; ctx.beginPath();
+  for(let ci=0;ci<=nC*2;ci++){const frac=ci/(nC*2),wz=spZ1+frac*(spZ2-spZ1),wx=ci%2===0?-coilW:coilW,wy=(clampY1+clampY2)*.5,pt=p(wx,wy,wz);ci===0?ctx.moveTo(pt.x,pt.y):ctx.lineTo(pt.x,pt.y);}
+  ctx.stroke();
+  const spLbl=p(0,clampY2+4,(spZ1+spZ2)/2);
+  ctx.fillStyle="#f7e24faa"; ctx.font="7px sans-serif"; ctx.textAlign="center"; ctx.fillText("SPRING",spLbl.x,spLbl.y); ctx.textAlign="left";
+  // 2. Rods
+  drawCyl(R1x,-RL,RZ,RR,RL,matCol); drawCyl(R2x,-RL,RZ,RR,RL,matCol);
+  [[R1x,"Rod 1"],[R2x,"Rod 2"]].forEach(([rx,lbl])=>{
+    const lp=p(rx,-RL-6,RZ); ctx.fillStyle=matCol+"99"; ctx.font="7px sans-serif"; ctx.textAlign="center"; ctx.fillText(lbl,lp.x,lp.y); ctx.textAlign="left";
+  });
+  // 3. Block
+  ctx.strokeStyle=matCol+"22"; ctx.lineWidth=1; ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(p(-BW,0,-BD).x,p(-BW,0,-BD).y); ctx.lineTo(p(-BW,BH,-BD).x,p(-BW,BH,-BD).y); ctx.lineTo(p(BW,BH,-BD).x,p(BW,BH,-BD).y); ctx.lineTo(p(BW,0,-BD).x,p(BW,0,-BD).y); ctx.stroke(); ctx.setLineDash([]);
+  fillFace([p(-BW,0,-BD),p(-BW,0,BD),p(-BW,BH,BD),p(-BW,BH,-BD)],matCol+"1e",matCol+"55",1);
+  fillFace([p(-BW,0,-BD),p(BW,0,-BD),p(BW,0,BD),p(-BW,0,BD)],matCol+"2a",matCol+"44",1);
+  const ffg=ctx.createLinearGradient(p(-BW,0,BD).x,0,p(BW,0,BD).x,0);
+  ffg.addColorStop(0,matCol+"44");ffg.addColorStop(.5,matCol+"77");ffg.addColorStop(1,matCol+"33");
+  fillFace([p(-BW,0,BD),p(BW,0,BD),p(BW,BH,BD),p(-BW,BH,BD)],ffg,matCol+"99",1.5);
+  fillFace([p(BW,0,-BD),p(BW,0,BD),p(BW,BH,BD),p(BW,BH,-BD)],matCol+"33",matCol+"77",1);
+  const tpg=ctx.createLinearGradient(p(-BW,BH,-BD).x,0,p(BW,BH,BD).x,0);
+  tpg.addColorStop(0,matCol+"66");tpg.addColorStop(.5,matCol+"aa");tpg.addColorStop(1,matCol+"44");
+  fillFace([p(-BW,BH,-BD),p(BW,BH,-BD),p(BW,BH,BD),p(-BW,BH,BD)],tpg,matCol+"cc",2);
+  const topL=p(0,BH+2,0); ctx.fillStyle=matCol+"dd"; ctx.font="bold 9px -apple-system,sans-serif"; ctx.textAlign="center"; ctx.fillText(MATERIALS[state.mat].name,topL.x,topL.y); ctx.textAlign="left";
+  // 4. Clamp (spring-loaded, +Z side)
+  fillFace([p(-clampW,clampY2,clampFZ),p(clampW,clampY2,clampFZ),p(clampW,clampY2,clampBZ),p(-clampW,clampY2,clampBZ)],CC+"bb","#6a8aaa",1.5);
+  const cfg=ctx.createLinearGradient(p(-clampW,0,clampFZ).x,0,p(clampW,0,clampFZ).x,0);
+  cfg.addColorStop(0,CC+"66");cfg.addColorStop(.35,CC+"cc");cfg.addColorStop(.65,CC+"cc");cfg.addColorStop(1,CC+"66");
+  fillFace([p(-clampW,clampY1,clampFZ),p(clampW,clampY1,clampFZ),p(clampW,clampY2,clampFZ),p(-clampW,clampY2,clampFZ)],cfg,"#7a9ab8",2);
+  fillFace([p(clampW,clampY1,clampFZ),p(clampW,clampY1,clampBZ),p(clampW,clampY2,clampBZ),p(clampW,clampY2,clampFZ)],CC+"77",CC+"aa",1);
+
+  // 4b. Datum/Locator block (fixed, −Z side — opposite to clamp)
+  const DC="#2d3748";           // datum colour (dark charcoal)
+  // Visible faces in oblique projection (negative Z = appears to upper-left)
+  // Top face
+  fillFace([p(-clampW,clampY2,datumBZ),p(clampW,clampY2,datumBZ),
+            p(clampW,clampY2,datumFZ),p(-clampW,clampY2,datumFZ)],
+            DC+"bb","#4a6070",1.5);
+  // Contact face (toward rods, at datumFZ)
+  const dfGrd=ctx.createLinearGradient(p(-clampW,0,datumFZ).x,0,p(clampW,0,datumFZ).x,0);
+  dfGrd.addColorStop(0,DC+"66");dfGrd.addColorStop(.5,DC+"cc");dfGrd.addColorStop(1,DC+"66");
+  fillFace([p(-clampW,clampY1,datumFZ),p(clampW,clampY1,datumFZ),
+            p(clampW,clampY2,datumFZ),p(-clampW,clampY2,datumFZ)],
+            dfGrd,"#5a7090",2);
+  // Left face (visible since negative Z is to upper-left)
+  fillFace([p(-clampW,clampY1,datumBZ),p(-clampW,clampY1,datumFZ),
+            p(-clampW,clampY2,datumFZ),p(-clampW,clampY2,datumBZ)],
+            DC+"88","#4a6070",1);
+  // Hatching lines on contact face to indicate fixed/rigid element
+  ctx.strokeStyle="#5a709044"; ctx.lineWidth=1;
+  for(let xi=-clampW;xi<clampW;xi+=14){
+    const a=p(xi,clampY1,datumFZ), b=p(Math.min(xi+18,clampW),clampY2,datumFZ);
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+  }
+  // Datum label
+  const dlbl=p(0,clampY2+4,(datumFZ+datumBZ)/2);
+  ctx.fillStyle="#8899aa";ctx.font="bold 7px sans-serif";ctx.textAlign="center";
+  ctx.fillText("DATUM BLOCK",dlbl.x,dlbl.y);ctx.textAlign="left";
+
+  // 5. Contact markers — BOTH sides of each rod
+  const cmY=(clampY1+clampY2)/2;
+  [R1x,R2x].forEach(rx=>{
+    // Clamp-side contact (spring pushing)
+    const cp=p(rx,cmY,clampFZ); ctx.strokeStyle="#f7e24f"; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(cp.x,cp.y,4,0,2*Math.PI); ctx.stroke();
+    ctx.fillStyle="#f7e24fcc"; ctx.font="7px sans-serif"; ctx.textAlign="center";
+    ctx.fillText("clamp",cp.x,cp.y-7); ctx.textAlign="left";
+    // Datum-side contact (fixed reference)
+    const dp=p(rx,cmY,datumFZ); ctx.strokeStyle="#7a9ab0"; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(dp.x,dp.y,4,0,2*Math.PI); ctx.stroke();
+    ctx.fillStyle="#7a9ab0cc"; ctx.font="7px sans-serif"; ctx.textAlign="center";
+    ctx.fillText("datum",dp.x,dp.y-7); ctx.textAlign="left";
+  });
+  const cl=p(0,clampY2+4,(clampFZ+clampBZ)/2); ctx.fillStyle=CC+"ff"; ctx.font="bold 7px sans-serif"; ctx.textAlign="center"; ctx.fillText("SPRING CLAMP",cl.x,cl.y); ctx.textAlign="left";
+  // 6. Tool
+  const rakeRad=state.rake*Math.PI/180;
+  const twp=[-BW+14,BH,0], tipPt=p(...twp);
+  const toolLen=50;
+  const shankPt={x:tipPt.x-toolLen*Math.sin(rakeRad),y:tipPt.y-toolLen*Math.cos(rakeRad)};
+  ctx.fillStyle="#2a2d3a"; ctx.strokeStyle="#6677aa"; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(tipPt.x,tipPt.y); ctx.lineTo(shankPt.x,shankPt.y); ctx.lineTo(shankPt.x-16,shankPt.y+8); ctx.lineTo(tipPt.x-16,tipPt.y+8); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle="#8899bb"; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(tipPt.x,tipPt.y); ctx.lineTo(tipPt.x-16,tipPt.y+8); ctx.stroke();
+  ctx.fillStyle="#8892b0"; ctx.font="7px sans-serif";
+  ctx.fillText(state.toolMat.toUpperCase()+" γ="+state.rake+"° Ø"+state.diameter+" z"+state.flutes,shankPt.x-4,shankPt.y-6);
+  // Chip
+  const phiRad=r.phi*Math.PI/180;
+  const chipPt={x:tipPt.x+50*Math.cos(phiRad),y:tipPt.y-50*Math.sin(phiRad)};
+  ctx.strokeStyle=matCol+"aa"; ctx.lineWidth=2; ctx.setLineDash([5,3]);
+  ctx.beginPath(); ctx.moveTo(tipPt.x,tipPt.y); ctx.lineTo(chipPt.x,chipPt.y); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle="#f7c94f77"; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(chipPt.x,chipPt.y); ctx.quadraticCurveTo(chipPt.x-8,chipPt.y-25,chipPt.x+20,chipPt.y-48); ctx.stroke();
+  ctx.fillStyle=matCol+"88"; ctx.font="8px sans-serif"; ctx.fillText("φ="+fmt(r.phi,1)+"°",chipPt.x+4,chipPt.y-4);
+  // 7. Force arrows
+  const MAX_A=75;
+  const scFc=Math.min(MAX_A/r.Fc,.14),scFf=Math.min(MAX_A/r.Ff,.14),scFt=Math.min(MAX_A/r.Ft,.14),scFr=Math.min(MAX_A/r.Fr,.11);
+  const pulse=1+.03*Math.sin(animFrame*.06);
+  const arw=(fx,fy,dx,dy,color,label,mag)=>{
+    const len=Math.sqrt(dx*dx+dy*dy);if(len<3)return;
+    const ux=dx/len,uy=dy/len,hw=6,hl=11;
+    ctx.save();ctx.shadowColor=color;ctx.shadowBlur=8;ctx.strokeStyle=color;ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(fx+dx-ux*hl,fy+dy-uy*hl);ctx.stroke();ctx.restore();
+    ctx.beginPath();ctx.moveTo(fx+dx,fy+dy);ctx.lineTo(fx+dx-ux*hl+uy*hw,fy+dy-uy*hl-ux*hw);ctx.lineTo(fx+dx-ux*hl-uy*hw,fy+dy-uy*hl+ux*hw);ctx.closePath();ctx.fillStyle=color;ctx.fill();
+    const lx=fx+dx+ux*14,ly=fy+dy+uy*14,txt=label+" "+fmt(mag,1)+"N";
+    ctx.font="bold 9px -apple-system,sans-serif"; const tw=ctx.measureText(txt).width+8;
+    ctx.fillStyle="rgba(10,12,20,.82)"; ctx.beginPath(); ctx.roundRect(lx-tw/2,ly-9,tw,16,3); ctx.fill();
+    ctx.fillStyle=color;ctx.textAlign="center";ctx.fillText(txt,lx,ly+3);ctx.textAlign="left";
+  };
+  const fdx=p(twp[0]+r.Fc*scFc*pulse,twp[1],twp[2]);
+  arw(tipPt.x,tipPt.y,fdx.x-tipPt.x,0,"#4f8ef7","Fc",r.Fc);
+  arw(tipPt.x,tipPt.y,0,-r.Ft*scFt*pulse*SC,"#4ff7a0","Ft",r.Ft);
+  arw(tipPt.x,tipPt.y,-r.Ff*scFf*pulse*SC,0,"#f7764f","Ff",r.Ff);
+  const frAng=Math.atan2(-r.Ft,r.Fc);
+  arw(tipPt.x,tipPt.y,Math.cos(frAng)*r.Fr*scFr*pulse*SC*.9,Math.sin(frAng)*r.Fr*scFr*pulse*SC*.9,"#f7e24f","Fr",r.Fr);
+  // Angle arc
+  const arcR=30;
+  ctx.strokeStyle="#f7e24f88";ctx.lineWidth=1.5;ctx.setLineDash([3,3]);
+  ctx.beginPath();ctx.arc(tipPt.x,tipPt.y,arcR,frAng,0);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle="#f7e24f";ctx.font="bold 9px sans-serif";ctx.textAlign="center";
+  ctx.fillText("θ="+fmt(r.theta_ct,1)+"°",tipPt.x+(arcR+12)*Math.cos(frAng/2),tipPt.y+(arcR+12)*Math.sin(frAng/2));
+  ctx.textAlign="left";
+  // Deflection
+  const deflPx=Math.min(r.defl*40,15);
+  const dCol=r.defl>.05?"#f7764f":r.defl>.01?"#f7e24f":"#4ff7a0";
+  ctx.strokeStyle=dCol+"cc";ctx.lineWidth=1.5;ctx.setLineDash([3,3]);
+  ctx.beginPath();ctx.moveTo(tipPt.x,tipPt.y);ctx.lineTo(tipPt.x+deflPx,tipPt.y-deflPx*.4);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle=dCol;ctx.font="8px sans-serif";
+  ctx.fillText(r.defl<.001?"δ="+(r.defl*1000).toFixed(1)+"μm":"δ="+r.defl.toFixed(3)+"mm",tipPt.x+deflPx+3,tipPt.y-deflPx*.4+3);
+  // Axes
+  const axO=p(BW+18,-RL-12,0),axX=p(BW+34,-RL-12,0),axY=p(BW+18,-RL+4,0),axZ=p(BW+18,-RL-12,16);
+  [[axX,"#4f8ef7","X"],[axZ,"#4ff7a0","−Z"]].forEach(([ep,col,lbl])=>{
+    ctx.strokeStyle=col+"aa";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(axO.x,axO.y);ctx.lineTo(ep.x,ep.y);ctx.stroke();
+    ctx.fillStyle=col;ctx.font="8px sans-serif";ctx.fillText(lbl,ep.x+3,ep.y+3);
+  });
+  ctx.strokeStyle="#f7764faa";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(axO.x,axO.y);ctx.lineTo(axY.x,axY.y);ctx.stroke();
+  ctx.fillStyle="#f7764f";ctx.font="8px sans-serif";ctx.fillText("Y",axY.x+3,axY.y);
+  // Force readout panel
+  const forces=[{label:"Fc",sub:"cutting",val:r.Fc,color:"#4f8ef7"},{label:"Ff",sub:"feed",val:r.Ff,color:"#f7764f"},{label:"Ft",sub:"thrust",val:r.Ft,color:"#4ff7a0"},{label:"Fr",sub:"resultant",val:r.Fr,color:"#f7e24f"}];
+  const pnW=128,rowH=25,pnH=forces.length*rowH+26,pnX=W-pnW-8,pnY=8;
+  ctx.fillStyle="rgba(10,12,20,.87)";ctx.strokeStyle="rgba(255,255,255,.09)";ctx.lineWidth=1;
+  ctx.beginPath();ctx.roundRect(pnX,pnY,pnW,pnH,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle="rgba(255,255,255,.35)";ctx.font="bold 7px -apple-system,sans-serif";ctx.textAlign="left";ctx.fillText("MACHINING FORCES",pnX+9,pnY+12);
+  ctx.strokeStyle="rgba(255,255,255,.09)";ctx.beginPath();ctx.moveTo(pnX+7,pnY+17);ctx.lineTo(pnX+pnW-7,pnY+17);ctx.stroke();
+  forces.forEach((f,i)=>{
+    const ry=pnY+20+i*rowH;
+    ctx.fillStyle=f.color;ctx.beginPath();ctx.roundRect(pnX+7,ry+5,3,13,1);ctx.fill();
+    ctx.fillStyle=f.color;ctx.font="bold 10px -apple-system,sans-serif";ctx.textAlign="left";ctx.fillText(f.label,pnX+15,ry+13);
+    ctx.fillStyle="rgba(255,255,255,.3)";ctx.font="7px sans-serif";ctx.fillText(f.sub,pnX+15,ry+22);
+    const vs=f.val>=1000?(f.val/1000).toFixed(3)+" kN":f.val.toFixed(1)+" N";
+    ctx.fillStyle="#e8eaf6";ctx.font="bold 10px -apple-system,sans-serif";ctx.textAlign="right";ctx.fillText(vs,pnX+pnW-7,ry+15);
+  });
+  ctx.textAlign="left";
+  // Bottom strip
+  ctx.fillStyle="rgba(255,255,255,.4)";ctx.font="8px sans-serif";
+  ctx.fillText("vc="+fmt(r.vc,1)+"m/min  N="+Math.round(state.rpm)+"RPM  fz="+r.fz.toFixed(3)+"mm  δ="+(r.defl<.001?(r.defl*1000).toFixed(1)+"μm":r.defl.toFixed(3)+"mm"),10,H-10);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CLAMPING DIAGRAM
+// ─────────────────────────────────────────────────────────────────────────────
+function drawClamp(r){
+  const canvas=document.getElementById("clampCanvas");
+  const ctx=canvas.getContext("2d");
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle="#0a0c14";ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle="rgba(255,255,255,.03)";ctx.lineWidth=1;
+  for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  const g=getGeo();
+  const SC=g.SC_base*.95,DZ=.50,AZ=Math.PI/6;
+  const ox=W*.30,oy=H*.72;
+  const p=(wx,wy,wz)=>({x:ox+(wx+wz*Math.cos(AZ)*DZ)*SC,y:oy+(-wy+wz*Math.sin(AZ)*DZ)*SC});
+  const fillFace=(pts,fill,stroke,lw=1.5)=>{
+    ctx.fillStyle=fill;ctx.strokeStyle=stroke;ctx.lineWidth=lw;
+    ctx.beginPath();pts.forEach((pt,i)=>i===0?ctx.moveTo(pt.x,pt.y):ctx.lineTo(pt.x,pt.y));
+    ctx.closePath();ctx.fill();ctx.stroke();
+  };
+  const matCol=MATERIALS[state.mat].color;
+  const safeColor=r.clamp_ok==="ok"?"#4ff7a0":r.clamp_ok==="warn"?"#f7e24f":"#f7764f";
+  const {BW,BD,BH,RL,RR,RZ,R1x,R2x,clampFZ,clampBZ,clampW,clampY1,clampY2,spZ1,spZ2,nCoils,coilW,datumFZ,datumBZ}=g;
+  const CC="#4a5a6e";
+  // 1. Spring
+  fillFace([p(-clampW,clampY1,spZ2),p(clampW,clampY1,spZ2),p(clampW,clampY2,spZ2),p(-clampW,clampY2,spZ2)],"#111520","#1e2336",1);
+  fillFace([p(-clampW,clampY2,spZ1),p(clampW,clampY2,spZ1),p(clampW,clampY2,spZ2),p(-clampW,clampY2,spZ2)],"#151820","#1e2336",1);
+  ctx.strokeStyle="#f7e24fcc";ctx.lineWidth=1.5;ctx.beginPath();
+  for(let ci=0;ci<=nCoils*2;ci++){const frac=ci/(nCoils*2),wz=spZ1+frac*(spZ2-spZ1),wx=ci%2===0?-coilW:coilW,wy=(clampY1+clampY2)*.5,pt=p(wx,wy,wz);ci===0?ctx.moveTo(pt.x,pt.y):ctx.lineTo(pt.x,pt.y);}
+  ctx.stroke();
+  const spLbl=p(0,clampY2+4,(spZ1+spZ2)/2);
+  ctx.fillStyle="#f7e24faa";ctx.font="7px sans-serif";ctx.textAlign="center";ctx.fillText("SPRING",spLbl.x,spLbl.y);ctx.textAlign="left";
+  // 2. Rods section
+  [R1x,R2x].forEach(rx=>{
+    const TL=p(rx-RR,clampY2,RZ),TR=p(rx+RR,clampY2,RZ),BL=p(rx-RR,clampY1,RZ),BR=p(rx+RR,clampY1,RZ);
+    const grd=ctx.createLinearGradient(TL.x,0,TR.x,0);
+    grd.addColorStop(0,matCol+"22");grd.addColorStop(.5,matCol+"bb");grd.addColorStop(1,matCol+"22");
+    fillFace([TL,TR,BR,BL],grd,matCol+"66",1);
+    ctx.fillStyle=matCol+"bb";ctx.strokeStyle=matCol+"dd";ctx.lineWidth=1;ctx.beginPath();
+    for(let t=0;t<=2*Math.PI+.01;t+=.12){const pt=p(rx+RR*Math.cos(t),clampY2,RZ+RR*Math.sin(t));t===0?ctx.moveTo(pt.x,pt.y):ctx.lineTo(pt.x,pt.y);}
+    ctx.closePath();ctx.fill();ctx.stroke();
+  });
+  // 3. Block
+  fillFace([p(-BW,0,-BD),p(-BW,0,BD),p(-BW,BH,BD),p(-BW,BH,-BD)],matCol+"1e",matCol+"55",1);
+  const ffg=ctx.createLinearGradient(p(-BW,0,BD).x,0,p(BW,0,BD).x,0);
+  ffg.addColorStop(0,matCol+"44");ffg.addColorStop(.5,matCol+"77");ffg.addColorStop(1,matCol+"33");
+  fillFace([p(-BW,0,BD),p(BW,0,BD),p(BW,BH,BD),p(-BW,BH,BD)],ffg,matCol+"99",1.5);
+  fillFace([p(BW,0,-BD),p(BW,0,BD),p(BW,BH,BD),p(BW,BH,-BD)],matCol+"33",matCol+"77",1);
+  const tpg=ctx.createLinearGradient(p(-BW,BH,-BD).x,0,p(BW,BH,BD).x,0);
+  tpg.addColorStop(0,matCol+"66");tpg.addColorStop(.5,matCol+"aa");tpg.addColorStop(1,matCol+"44");
+  fillFace([p(-BW,BH,-BD),p(BW,BH,-BD),p(BW,BH,BD),p(-BW,BH,BD)],tpg,matCol+"cc",2);
+  const tl=p(0,BH+2,0);ctx.fillStyle=matCol+"dd";ctx.font="bold 8px sans-serif";ctx.textAlign="center";ctx.fillText(MATERIALS[state.mat].name,tl.x,tl.y);ctx.textAlign="left";
+  // 4. Clamp
+  fillFace([p(-clampW,clampY2,clampFZ),p(clampW,clampY2,clampFZ),p(clampW,clampY2,clampBZ),p(-clampW,clampY2,clampBZ)],CC+"bb","#6a8aaa",1.5);
+  const cfg=ctx.createLinearGradient(p(-clampW,0,clampFZ).x,0,p(clampW,0,clampFZ).x,0);
+  cfg.addColorStop(0,CC+"66");cfg.addColorStop(.35,CC+"cc");cfg.addColorStop(.65,CC+"cc");cfg.addColorStop(1,CC+"66");
+  fillFace([p(-clampW,clampY1,clampFZ),p(clampW,clampY1,clampFZ),p(clampW,clampY2,clampFZ),p(-clampW,clampY2,clampFZ)],cfg,"#7a9ab8",2);
+  fillFace([p(clampW,clampY1,clampFZ),p(clampW,clampY1,clampBZ),p(clampW,clampY2,clampBZ),p(clampW,clampY2,clampFZ)],CC+"77",CC+"aa",1);
+  // 5. Contact + clamp arrows
+  const cmY=(clampY1+clampY2)/2;
+  [R1x,R2x].forEach((rx,i)=>{
+    const cp=p(rx,cmY,clampFZ);ctx.strokeStyle="#f7e24f";ctx.lineWidth=2;ctx.beginPath();ctx.arc(cp.x,cp.y,4,0,2*Math.PI);ctx.stroke();
+    const arStart=p(rx,cmY,spZ2-4),arEnd=p(rx,cmY,clampFZ+2);
+    const dx=arEnd.x-arStart.x,dy=arEnd.y-arStart.y,len=Math.sqrt(dx*dx+dy*dy);if(len<3)return;
+    const ux=dx/len,uy=dy/len,hw=4,hl=8;
+    ctx.save();ctx.shadowColor="#a78bfa";ctx.shadowBlur=4;ctx.strokeStyle="#a78bfa";ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(arStart.x,arStart.y);ctx.lineTo(arEnd.x-ux*hl,arEnd.y-uy*hl);ctx.stroke();ctx.restore();
+    ctx.beginPath();ctx.moveTo(arEnd.x,arEnd.y);ctx.lineTo(arEnd.x-ux*hl+uy*hw,arEnd.y-uy*hl-ux*hw);ctx.lineTo(arEnd.x-ux*hl-uy*hw,arEnd.y-uy*hl+ux*hw);ctx.closePath();ctx.fillStyle="#a78bfa";ctx.fill();
+    if(i===0){ctx.fillStyle="#a78bfacc";ctx.font="bold 8px sans-serif";ctx.textAlign="center";ctx.fillText("Fcl "+r.Fcl_per.toFixed(1)+"N",arStart.x,arStart.y-7);ctx.textAlign="left";}
+  });
+  const cl=p(0,clampY2+4,(clampFZ+clampBZ)/2);ctx.fillStyle=CC+"ff";ctx.font="bold 7px sans-serif";ctx.textAlign="center";ctx.fillText("SPRING CLAMP",cl.x,cl.y);ctx.textAlign="left";
+  // 6. Machining force arrows
+  const twp=[-BW+14,BH,0],tipPt=p(...twp);
+  const MA=40,scFc=Math.min(MA/r.Fc,.09),scFf=Math.min(MA/r.Ff,.09),scFt=Math.min(MA/r.Ft,.09);
+  const aw=(fx,fy,dx,dy,color,lbl,mag)=>{
+    const l=Math.sqrt(dx*dx+dy*dy);if(l<3)return;const ux=dx/l,uy=dy/l,hw=4,hl=8;
+    ctx.save();ctx.shadowColor=color;ctx.shadowBlur=4;ctx.strokeStyle=color;ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(fx+dx-ux*hl,fy+dy-uy*hl);ctx.stroke();ctx.restore();
+    ctx.beginPath();ctx.moveTo(fx+dx,fy+dy);ctx.lineTo(fx+dx-ux*hl+uy*hw,fy+dy-uy*hl-ux*hw);ctx.lineTo(fx+dx-ux*hl-uy*hw,fy+dy-uy*hl+ux*hw);ctx.closePath();ctx.fillStyle=color;ctx.fill();
+    ctx.fillStyle=color;ctx.font="bold 7px sans-serif";ctx.textAlign="center";ctx.fillText(lbl+" "+mag.toFixed(1)+"N",fx+dx+ux*13,fy+dy+uy*13+3);ctx.textAlign="left";
+  };
+  const fdx=p(twp[0]+r.Fc*scFc,twp[1],twp[2]);
+  aw(tipPt.x,tipPt.y,fdx.x-tipPt.x,0,"#4f8ef7","Fc",r.Fc);
+  aw(tipPt.x,tipPt.y,0,-r.Ft*scFt*SC,"#4ff7a0","Ft",r.Ft);
+  aw(tipPt.x,tipPt.y,-r.Ff*scFf*SC,0,"#f7764f","Ff",r.Ff);
+  // 7. Right panel
+  const px=W-188,py=8,pw=178,ph=H-16;
+  ctx.fillStyle="rgba(10,12,20,.84)";ctx.strokeStyle="rgba(255,255,255,.07)";ctx.lineWidth=1;
+  ctx.beginPath();ctx.roundRect(px,py,pw,ph,6);ctx.fill();ctx.stroke();
+  ctx.fillStyle="rgba(255,255,255,.35)";ctx.font="bold 8px -apple-system,sans-serif";ctx.textAlign="left";ctx.fillText("CLAMPING ANALYSIS",px+9,py+13);
+  ctx.strokeStyle="rgba(255,255,255,.07)";ctx.beginPath();ctx.moveTo(px+7,py+18);ctx.lineTo(px+pw-7,py+18);ctx.stroke();
+  const rows=[["Anti-slide/clamp",r.Fcl_slide.toFixed(1)+" N","#a78bfa"],["Anti-lift/clamp",r.Fcl_lift.toFixed(1)+" N","#a78bfa"],["Required/clamp",r.Fcl_per.toFixed(1)+" N","#f472b6"],["Fixture μ",r.mu_f.toFixed(2),"#8892b0"],["Total clamping",r.Fcl_total.toFixed(1)+" N","#f472b6"],["Clamps",state.n_clamps+"×"+state.fixture,"#8892b0"],["Safety Factor","SF="+state.SF.toFixed(1)+"×",safeColor]];
+  rows.forEach(([k,v,c],i)=>{
+    const ry=py+22+i*21;ctx.fillStyle="rgba(255,255,255,.42)";ctx.font="8px sans-serif";ctx.textAlign="left";ctx.fillText(k,px+9,ry+7);
+    ctx.fillStyle=c;ctx.font="bold 9px sans-serif";ctx.textAlign="right";ctx.fillText(v,px+pw-7,ry+7);
+  });
+  const bpy=py+ph-18;
+  ctx.fillStyle=r.clamp_ok==="ok"?"rgba(79,247,160,.12)":r.clamp_ok==="warn"?"rgba(247,226,79,.12)":"rgba(247,118,79,.15)";
+  ctx.strokeStyle=safeColor+"44";ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(px+7,bpy,pw-14,13,3);ctx.fill();ctx.stroke();
+  ctx.fillStyle=safeColor;ctx.font="bold 7px sans-serif";ctx.textAlign="center";
+  ctx.fillText(r.clamp_ok==="ok"?"✅ ADEQUATE (SF="+state.SF.toFixed(1)+"×)":r.clamp_ok==="warn"?"⚠️ MARGINAL":"🚨 INSUFFICIENT",px+pw/2,bpy+9);ctx.textAlign="left";
+  ctx.fillStyle=safeColor;ctx.font="bold 9px sans-serif";ctx.fillText(r.clamp_ok==="ok"?"✓ Clamping adequate":r.clamp_ok==="warn"?"⚠ Marginal SF":"✗ Insufficient",10,H-8);
+  ctx.fillStyle="#8892b0";ctx.font="9px sans-serif";ctx.fillText("  "+state.n_clamps+" clamps · "+state.fixture.toUpperCase()+" μ="+r.mu_f.toFixed(2)+" · per clamp: "+r.Fcl_per.toFixed(1)+"N · total: "+r.Fcl_total.toFixed(1)+"N",120,H-8);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MERCHANT'S CIRCLE
+// ─────────────────────────────────────────────────────────────────────────────
+function drawMerchant(r){
+  const canvas=document.getElementById("merchantCanvas");
+  const ctx=canvas.getContext("2d");
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle="#0a0c14";ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle="rgba(255,255,255,.04)";ctx.lineWidth=1;
+  for(let x=0;x<W;x+=30){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=30){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  const cx=W/2,cy=H/2+20,radius=Math.min(W,H)*.29;
+  ctx.strokeStyle="rgba(255,255,255,.12)";ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,radius,0,2*Math.PI);ctx.stroke();
+  const phiRad=r.phi*Math.PI/180,lambdaRad=r.lambda*Math.PI/180;
+  ctx.strokeStyle="#a78bfa";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx-radius,cy);ctx.lineTo(cx+radius*Math.cos(phiRad)*2,cy-radius*Math.sin(phiRad)*2);ctx.stroke();
+  ctx.strokeStyle="rgba(167,139,250,.3)";ctx.lineWidth=1;ctx.setLineDash([4,3]);
+  ctx.beginPath();ctx.moveTo(cx-radius*Math.cos(phiRad+Math.PI/2),cy+radius*Math.sin(phiRad+Math.PI/2));ctx.lineTo(cx+radius*Math.cos(phiRad+Math.PI/2),cy-radius*Math.sin(phiRad+Math.PI/2));ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle="#f7e24f";ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(cx-radius,cy);ctx.lineTo(cx+radius,cy);ctx.stroke();
+  ctx.strokeStyle="#4f8ef7";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+radius*.9,cy);ctx.stroke();
+  ctx.fillStyle="#4f8ef7";ctx.font="11px sans-serif";ctx.fillText("Fc",cx+radius*.88,cy-8);
+  ctx.strokeStyle="#4ff7a0";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx+radius*.9,cy);ctx.lineTo(cx+radius*.9,cy-radius*.5);ctx.stroke();
+  ctx.fillStyle="#4ff7a0";ctx.fillText("Ft",cx+radius*.88+5,cy-radius*.5+11);
+  // Angle arcs
+  const arcA=(cx,cy,r,a1,a2,color,label,lx,ly)=>{ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cx,cy,r,-a2,-a1);ctx.stroke();ctx.fillStyle=color;ctx.font="10px sans-serif";ctx.fillText(label,cx+lx,cy+ly);};
+  arcA(cx,cy,40,0,phiRad,"#a78bfa","φ="+fmt(r.phi,0)+"°",42,-14);
+  arcA(cx,cy,28,0,lambdaRad,"#f472b6","λ="+fmt(r.lambda,0)+"°",8,-30);
+  ctx.fillStyle="#4f8ef7";ctx.font="10px sans-serif";ctx.fillText("γ="+state.rake+"°",cx+radius*.1,cy-radius*.7);
+  ctx.strokeStyle="rgba(255,255,255,.2)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx-6,cy);ctx.lineTo(cx+6,cy);ctx.stroke();ctx.beginPath();ctx.moveTo(cx,cy-6);ctx.lineTo(cx,cy+6);ctx.stroke();
+  ctx.fillStyle="var(--muted,#8892b0)";ctx.font="9px sans-serif";ctx.fillText("Merchant's Circle — Orthogonal Cutting",10,H-10);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TOP-VIEW HELPERS
+// ─────────────────────────────────────────────────────────────────────────────
+function arrow2D(ctx,x1,y1,x2,y2,color,label){
+  const dx=x2-x1,dy=y2-y1,len=Math.sqrt(dx*dx+dy*dy);if(len<3)return;
+  const ux=dx/len,uy=dy/len,hw=5,hl=10;
+  ctx.save();ctx.shadowColor=color;ctx.shadowBlur=6;ctx.strokeStyle=color;ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2-ux*hl,y2-uy*hl);ctx.stroke();ctx.restore();
+  ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-ux*hl+uy*hw,y2-uy*hl-ux*hw);ctx.lineTo(x2-ux*hl-uy*hw,y2-uy*hl+ux*hw);ctx.closePath();ctx.fillStyle=color;ctx.fill();
+  if(label){ctx.fillStyle=color;ctx.font="bold 9px -apple-system,sans-serif";ctx.textAlign="center";ctx.fillText(label,(x1+x2)/2+uy*12,(y1+y2)/2-ux*12+4);ctx.textAlign="left";}
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TOP VIEW CANVAS
+// ─────────────────────────────────────────────────────────────────────────────
+function drawTopView(r){
+  const canvas=document.getElementById("topViewCanvas");
+  const ctx=canvas.getContext("2d");
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle="#0a0c14";ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle="rgba(255,255,255,.03)";ctx.lineWidth=1;
+  for(let gx=0;gx<W;gx+=40){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke();}
+  for(let gy=0;gy<H;gy+=40){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();}
+  const g=getGeo();
+  const {BW,BD,RR,RZ,R1x,R2x,clampFZ,clampBZ,clampW,spZ1,spZ2,nCoils,coilW,datumFZ,datumBZ}=g;
+  // Scale to fit
+  const maxDim=Math.max(state.blockL,state.blockW+state.rodD*3,spZ2*1.5);
+  const ST=Math.min(2.5,Math.max(.6,200/maxDim));
+  const cx=W*.44,cy=H*.33;
+  const q=(wx,wz)=>({x:cx+wx*ST,y:cy+wz*ST});
+  const matCol=MATERIALS[state.mat].color;
+  const safeColor=r.clamp_ok==="ok"?"#4ff7a0":r.clamp_ok==="warn"?"#f7e24f":"#f7764f";
+  const CC="#4a5a6e";
+  const fillRect2=(x1,z1,x2,z2,fill,stroke,lw=1.5)=>{
+    const a=q(x1,z1),b=q(x2,z1),c=q(x2,z2),d=q(x1,z2);
+    ctx.fillStyle=fill;ctx.strokeStyle=stroke;ctx.lineWidth=lw;
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.closePath();ctx.fill();ctx.stroke();
+  };
+  // 1. Spring
+  const spGrd=ctx.createLinearGradient(q(-clampW,spZ1).x,0,q(clampW,spZ1).x,0);
+  spGrd.addColorStop(0,"#0e1018");spGrd.addColorStop(.5,"#151820");spGrd.addColorStop(1,"#0e1018");
+  fillRect2(-clampW,spZ1,clampW,spZ2,spGrd,"#1e2336",1);
+  ctx.strokeStyle="#f7e24fcc";ctx.lineWidth=1.5;ctx.beginPath();
+  for(let ci=0;ci<=nCoils*2;ci++){const frac=ci/(nCoils*2),wz=spZ1+frac*(spZ2-spZ1),wx=ci%2===0?-coilW:coilW,pt=q(wx,wz);ci===0?ctx.moveTo(pt.x,pt.y):ctx.lineTo(pt.x,pt.y);}
+  ctx.stroke();
+  const spMid=q(0,(spZ1+spZ2)/2);ctx.fillStyle="#f7e24faa";ctx.font="7px sans-serif";ctx.textAlign="center";ctx.fillText("SPRING",spMid.x,spMid.y+3);ctx.textAlign="left";
+  // 2. Clamp (spring-loaded, +Z side — bottom of canvas)
+  const cGrd=ctx.createLinearGradient(q(-clampW,0).x,0,q(clampW,0).x,0);
+  cGrd.addColorStop(0,CC+"55");cGrd.addColorStop(.5,CC+"bb");cGrd.addColorStop(1,CC+"55");
+  fillRect2(-clampW,clampFZ,clampW,clampBZ,cGrd,"#7a9ab8",2);
+  const cMid=q(0,(clampFZ+clampBZ)/2);ctx.fillStyle=CC+"ff";ctx.font="bold 8px -apple-system,sans-serif";ctx.textAlign="center";ctx.fillText("SPRING CLAMP",cMid.x,cMid.y+3);ctx.textAlign="left";
+
+  // 2b. Datum/Locator block (fixed, −Z side — top of canvas, opposite to clamp)
+  const DC="#2d3748";
+  const dGrdTop=ctx.createLinearGradient(q(-clampW,datumFZ).x,0,q(clampW,datumFZ).x,0);
+  dGrdTop.addColorStop(0,DC+"55");dGrdTop.addColorStop(.5,DC+"aa");dGrdTop.addColorStop(1,DC+"55");
+  fillRect2(-clampW,datumBZ,clampW,datumFZ,dGrdTop,"#5a7090",2);
+  // Hatching on outer edge to indicate fixed wall
+  ctx.strokeStyle="#5a709055";ctx.lineWidth=1;
+  for(let xi=-clampW;xi<clampW;xi+=12){
+    const a=q(xi,datumBZ), b=q(Math.min(xi+10,clampW),datumBZ);
+    const ah=q(xi,datumBZ-7);
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(ah.x,ah.y);ctx.stroke();
+  }
+  const dMid=q(0,(datumFZ+datumBZ)/2);
+  ctx.fillStyle="#8899aa";ctx.font="bold 8px -apple-system,sans-serif";ctx.textAlign="center";ctx.fillText("DATUM BLOCK",dMid.x,dMid.y+3);ctx.textAlign="left";
+  // 3. Workpiece block
+  ctx.fillStyle="rgba(0,0,0,.3)";const sh=3;
+  ctx.beginPath();ctx.roundRect(q(-BW,-BD).x+sh,q(-BW,-BD).y+sh,BW*2*ST,BD*2*ST,4);ctx.fill();
+  const bGrd=ctx.createLinearGradient(q(-BW,-BD).x,0,q(BW,BD).x,0);
+  bGrd.addColorStop(0,matCol+"45");bGrd.addColorStop(.5,matCol+"2c");bGrd.addColorStop(1,matCol+"18");
+  ctx.fillStyle=bGrd;ctx.strokeStyle=matCol+"bb";ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect(q(-BW,-BD).x,q(-BW,-BD).y,BW*2*ST,BD*2*ST,4);ctx.fill();ctx.stroke();
+  ctx.strokeStyle=matCol+"1a";ctx.lineWidth=1;
+  for(let gz=-BD+18;gz<BD;gz+=18){const a=q(-BW,gz),b=q(BW,gz);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+  const blkCx=q(0,0);
+  ctx.strokeStyle=matCol+"22";ctx.lineWidth=1;ctx.setLineDash([5,6]);
+  ctx.beginPath();ctx.moveTo(q(-BW,0).x,blkCx.y);ctx.lineTo(q(BW,0).x,blkCx.y);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(blkCx.x,q(0,-BD).y);ctx.lineTo(blkCx.x,q(0,BD).y);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle=matCol+"cc";ctx.font="bold 11px -apple-system,sans-serif";ctx.textAlign="center";
+  ctx.fillText(MATERIALS[state.mat].name+" Workpiece",blkCx.x,blkCx.y-6);
+  ctx.fillStyle=matCol+"66";ctx.font="8px sans-serif";
+  ctx.fillText("TOP VIEW  ·  "+state.blockL+"×"+state.blockW+"×"+state.blockH+"mm  ·  X=cutting  Z=clamp",blkCx.x,blkCx.y+9);
+  ctx.textAlign="left";
+  // Dimension labels
+  const bTop=q(0,-BD);const bBot=q(0,BD);const bLeft=q(-BW,0);const bRight=q(BW,0);
+  ctx.fillStyle=matCol+"88";ctx.font="8px sans-serif";ctx.textAlign="center";
+  ctx.fillText("← "+state.blockL+"mm →",blkCx.x,bTop.y-14);
+  ctx.textAlign="left";
+  ctx.save();ctx.translate(bLeft.x-22,blkCx.y);ctx.rotate(-Math.PI/2);ctx.textAlign="center";
+  ctx.fillStyle=matCol+"88";ctx.font="8px sans-serif";ctx.fillText(state.blockW+"mm",0,0);ctx.restore();
+  // 4. Rod circles
+  [R1x,R2x].forEach((rx,i)=>{
+    const rc=q(rx,RZ),rPx=RR*ST;
+    const rodGrd=ctx.createRadialGradient(rc.x-rPx*.25,rc.y-rPx*.25,0,rc.x,rc.y,rPx);
+    rodGrd.addColorStop(0,matCol+"ff");rodGrd.addColorStop(.6,matCol+"99");rodGrd.addColorStop(1,matCol+"44");
+    ctx.fillStyle=rodGrd;ctx.strokeStyle=matCol+"cc";ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(rc.x,rc.y,rPx,0,2*Math.PI);ctx.fill();ctx.stroke();
+    ctx.fillStyle=matCol+"66";ctx.beginPath();ctx.arc(rc.x,rc.y,2.5,0,2*Math.PI);ctx.fill();
+    ctx.strokeStyle=matCol+"44";ctx.lineWidth=1;ctx.setLineDash([3,3]);
+    ctx.beginPath();ctx.moveTo(rc.x-rPx,rc.y);ctx.lineTo(rc.x+rPx,rc.y);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(rc.x,rc.y-rPx);ctx.lineTo(rc.x,rc.y+rPx);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=matCol+"cc";ctx.font="bold 8px sans-serif";ctx.textAlign="center";ctx.fillText("Rod "+(i+1),rc.x,rc.y-rPx-6);
+    ctx.fillStyle=matCol+"88";ctx.font="7px sans-serif";ctx.fillText("Ø"+state.rodD+"mm",rc.x,rc.y+rPx+11);ctx.textAlign="left";
+  });
+  // 5. Contact markers on BOTH sides + force arrows
+  [R1x,R2x].forEach((rx,i)=>{
+    // Clamp-side contact (spring pushing from +Z)
+    const cp=q(rx,clampFZ);ctx.strokeStyle="#f7e24f";ctx.lineWidth=2;ctx.beginPath();ctx.arc(cp.x,cp.y,4,0,2*Math.PI);ctx.stroke();
+    ctx.fillStyle="#f7e24fbb";ctx.font="7px sans-serif";ctx.textAlign="center";ctx.fillText("clamp contact",cp.x,cp.y+13);ctx.textAlign="left";
+    // Datum-side contact (fixed datum from −Z)
+    const dp=q(rx,datumFZ);ctx.strokeStyle="#7a9ab0";ctx.lineWidth=2;ctx.beginPath();ctx.arc(dp.x,dp.y,4,0,2*Math.PI);ctx.stroke();
+    ctx.fillStyle="#7a9ab0bb";ctx.font="7px sans-serif";ctx.textAlign="center";ctx.fillText("datum contact",dp.x,dp.y-10);ctx.textAlign="left";
+    // Clamping force arrow: from clamp body toward rod (−Z direction = upward in canvas)
+    const from=q(rx,(clampFZ+clampBZ)/2),to=q(rx,clampFZ+1);
+    arrow2D(ctx,from.x,from.y,to.x,to.y,"#a78bfa",i===0?"Fcl "+r.Fcl_per.toFixed(1)+"N":null);
+    // Reaction arrow: from datum body toward rod (+Z direction = downward in canvas)
+    const rfrom=q(rx,(datumFZ+datumBZ)/2),rto=q(rx,datumFZ-1);
+    arrow2D(ctx,rfrom.x,rfrom.y,rto.x,rto.y,"#7a9ab0",i===0?"Rxn "+r.Fcl_per.toFixed(1)+"N":null);
+  });
+  // 6. 3-2-1 Locators
+  const LOCS=[{wx:-BW*.5,wz:-BD,ang:0,lbl:"D1"},{wx:0,wz:-BD,ang:0,lbl:"D2"},{wx:BW*.5,wz:-BD,ang:0,lbl:"D3"},{wx:-BW,wz:-BD*.35,ang:Math.PI/2,lbl:"S1"},{wx:-BW,wz:BD*.35,ang:Math.PI/2,lbl:"S2"},{wx:BW,wz:0,ang:-Math.PI/2,lbl:"T1"}];
+  LOCS.forEach(loc=>{
+    const pt=q(loc.wx,loc.wz),s=8,lc="#f7e24f";
+    ctx.fillStyle=lc+"cc";ctx.strokeStyle=lc+"44";ctx.lineWidth=1;ctx.save();ctx.translate(pt.x,pt.y);ctx.rotate(loc.ang);
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-s,-s*.6);ctx.lineTo(-s,s*.6);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+    const offX=Math.cos(loc.ang+Math.PI)*15,offY=Math.sin(loc.ang+Math.PI)*15;
+    ctx.fillStyle=lc+"99";ctx.font="7px sans-serif";ctx.textAlign="center";ctx.fillText(loc.lbl,pt.x+offX,pt.y+offY+3);ctx.textAlign="left";
+  });
+  ctx.fillStyle="#f7e24f88";ctx.font="8px sans-serif";ctx.textAlign="center";ctx.fillText("▼ Primary Datum (3 pts)",blkCx.x,q(0,-BD).y-14);ctx.textAlign="left";
+  // 7. Tool top-down
+  const toolWx=-BW+14,toolPt=q(toolWx,RZ);
+  const toolRpx=Math.max(4,Math.min(state.diameter/2.8,20));
+  ctx.strokeStyle="#4f8ef71a";ctx.lineWidth=1;ctx.setLineDash([6,4]);
+  ctx.beginPath();ctx.moveTo(toolPt.x,toolPt.y);ctx.lineTo(q(BW-10,RZ).x,toolPt.y);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle="#262a3c";ctx.strokeStyle="#556699cc";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(toolPt.x,toolPt.y,toolRpx,0,2*Math.PI);ctx.fill();ctx.stroke();
+  ctx.strokeStyle="#7799ccaa";ctx.lineWidth=2;ctx.beginPath();ctx.arc(toolPt.x,toolPt.y,toolRpx,-.4,.4);ctx.stroke();
+  const nf=Math.min(state.flutes,8);ctx.strokeStyle="#6677aa88";ctx.lineWidth=1;
+  for(let fi=0;fi<nf;fi++){const a=(fi/nf)*2*Math.PI;ctx.beginPath();ctx.moveTo(toolPt.x,toolPt.y);ctx.lineTo(toolPt.x+toolRpx*Math.cos(a)*.82,toolPt.y+toolRpx*Math.sin(a)*.82);ctx.stroke();}
+  ctx.fillStyle="#aabbcc";ctx.beginPath();ctx.arc(toolPt.x,toolPt.y,2,0,2*Math.PI);ctx.fill();
+  ctx.fillStyle="#8892b0";ctx.font="7px sans-serif";ctx.textAlign="center";ctx.fillText("Ø"+state.diameter+"mm",toolPt.x,toolPt.y+toolRpx+11);ctx.fillText(state.flutes+"fl",toolPt.x,toolPt.y+toolRpx+20);ctx.textAlign="left";
+  // 8. Force arrows
+  const scFc=Math.min(60/r.Fc,.10),scFf=Math.min(50/r.Ff,.09);
+  arrow2D(ctx,toolPt.x+toolRpx,toolPt.y,toolPt.x+toolRpx+r.Fc*scFc,toolPt.y,"#4f8ef7","Fc "+Math.round(r.Fc)+"N");
+  arrow2D(ctx,toolPt.x,toolPt.y+toolRpx,toolPt.x,toolPt.y+toolRpx+r.Ff*scFf,"#f7764f","Ff "+Math.round(r.Ff)+"N");
+  const frAng=Math.atan2(r.Ff,r.Fc),frLen=Math.min(r.F_horiz*.08,55);
+  arrow2D(ctx,toolPt.x,toolPt.y,toolPt.x+Math.cos(frAng)*frLen,toolPt.y+Math.sin(frAng)*frLen,"#f7e24f","Fr⊥ "+Math.round(r.F_horiz)+"N");
+  // 9. Axes
+  const axX=W-80,axY=H-50;
+  arrow2D(ctx,axX,axY,axX+28,axY,"#4f8ef7",null);ctx.fillStyle="#4f8ef7";ctx.font="9px sans-serif";ctx.fillText("X",axX+30,axY+4);
+  arrow2D(ctx,axX,axY,axX,axY+28,"#a78bfa",null);ctx.fillStyle="#a78bfa";ctx.font="9px sans-serif";ctx.fillText("Z",axX-12,axY+40);
+  ctx.fillStyle="#f7764f";ctx.strokeStyle="#f7764f55";ctx.lineWidth=1;ctx.beginPath();ctx.arc(axX,axY,5,0,2*Math.PI);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.arc(axX,axY,2,0,2*Math.PI);ctx.fillStyle="#0a0c14";ctx.fill();
+  ctx.fillStyle="#f7764f";ctx.font="7px sans-serif";ctx.fillText("Y",axX-12,axY-8);
+  // 10. Bottom strip
+  ctx.fillStyle=safeColor;ctx.font="bold 9px sans-serif";ctx.fillText(r.clamp_ok==="ok"?"✓ Adequate":r.clamp_ok==="warn"?"⚠ Marginal":"✗ Insufficient",10,H-9);
+  ctx.fillStyle="#8892b0";ctx.font="9px sans-serif";ctx.fillText("  "+state.n_clamps+" clamps · "+state.fixture.toUpperCase()+" · per clamp: "+Math.round(r.Fcl_per)+"N · total: "+Math.round(r.Fcl_total)+"N",105,H-9);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// NATIVE CHART RENDERER
+// ─────────────────────────────────────────────────────────────────────────────
+function drawLineChart(canvasId,xVals,datasets,xlabel,currentX){
+  const canvas=document.getElementById(canvasId);if(!canvas)return;
+  const ctx=canvas.getContext("2d");
+  const W=canvas.width,H=canvas.height;
+  const ml=48,mr=16,mt=20,mb=32;
+  const pw=W-ml-mr,ph=H-mt-mb;
+  ctx.fillStyle="#0a0c14";ctx.fillRect(0,0,W,H);
+  const allY=datasets.flatMap(d=>d.data).filter(v=>isFinite(v)&&v>=0);
+  if(!allY.length)return;
+  const yMax=Math.max(...allY)*1.12||1;
+  const gridN=4;
+  for(let i=0;i<=gridN;i++){
+    const gy=mt+ph-(i/gridN)*ph,val=(yMax*i/gridN);
+    ctx.strokeStyle="rgba(255,255,255,.05)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ml,gy);ctx.lineTo(ml+pw,gy);ctx.stroke();
+    ctx.fillStyle="#8892b0";ctx.font="8px -apple-system,sans-serif";ctx.textAlign="right";ctx.fillText(val>=1000?(val/1000).toFixed(1)+"k":Math.round(val),ml-5,gy+3);
+  }
+  ctx.strokeStyle="#2e3450";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(ml,mt);ctx.lineTo(ml,mt+ph);ctx.lineTo(ml+pw,mt+ph);ctx.stroke();
+  ctx.fillStyle="#8892b0";ctx.font="8px -apple-system,sans-serif";ctx.textAlign="center";
+  const xStep=Math.max(1,Math.floor(xVals.length/5));
+  xVals.forEach((v,i)=>{if(i%xStep===0||i===xVals.length-1){const gx=ml+(i/(xVals.length-1))*pw;ctx.fillText(typeof v==="number"?v.toFixed(2):v,gx,H-mb+13);}});
+  ctx.fillText(xlabel,ml+pw/2,H-2);
+  datasets.forEach(ds=>{
+    if(!ds.data||!ds.data.length)return;
+    ctx.save();ctx.shadowColor=ds.color;ctx.shadowBlur=4;ctx.strokeStyle=ds.color;ctx.lineWidth=2;ctx.lineJoin="round";
+    ctx.beginPath();let started=false;
+    ds.data.forEach((y,i)=>{if(!isFinite(y))return;const gx=ml+(i/(ds.data.length-1))*pw,gy=mt+ph-(y/yMax)*ph;if(!started){ctx.moveTo(gx,gy);started=true;}else ctx.lineTo(gx,gy);});
+    ctx.stroke();ctx.restore();
+  });
+  if(currentX!==undefined){
+    const idx=xVals.reduce((b,v,i)=>Math.abs(v-currentX)<Math.abs(xVals[b]-currentX)?i:b,0);
+    const gx=ml+(idx/(xVals.length-1))*pw;
+    // Dashed current-value line
+    ctx.strokeStyle="rgba(255,255,255,.28)";ctx.lineWidth=1;ctx.setLineDash([3,3]);
+    ctx.beginPath();ctx.moveTo(gx,mt);ctx.lineTo(gx,mt+ph);ctx.stroke();ctx.setLineDash([]);
+    // Dots on each curve
+    datasets.forEach(ds=>{if(!ds.data||!ds.data[idx]||!isFinite(ds.data[idx]))return;const gy=mt+ph-(ds.data[idx]/yMax)*ph;ctx.fillStyle=ds.color;ctx.beginPath();ctx.arc(gx,gy,3,0,2*Math.PI);ctx.fill();});
+
+    // ── Numerical value overlay panel ─────────────────────────────────────
+    const valE=datasets.filter(ds=>ds.data&&ds.data[idx]!=null&&isFinite(ds.data[idx]));
+    if(valE.length>0){
+      // Format: k-notation for >=1000, 2dp for <1, integer otherwise
+      const fv=v=>!isFinite(v)?'—':v>=1000?(v/1000).toFixed(2)+'k':v>=0.1?v.toFixed(1)+'':v.toFixed(3)+'';
+      const rowH=14, vPad=6, hPad=8;
+      // Measure widest row
+      ctx.font="bold 8px -apple-system,sans-serif";
+      let pnW=70;
+      valE.forEach(e=>{
+        const str=e.label+': '+fv(e.data[idx]);
+        pnW=Math.max(pnW, ctx.measureText(str).width+hPad*2+10);
+      });
+      pnW=Math.min(pnW,120);
+      const pnH=valE.length*rowH+vPad*2;
+      // Place panel: left of marker if near right edge, else right
+      const pnX=gx+8+pnW>ml+pw ? gx-pnW-8 : gx+8;
+      const pnY=mt+2;
+      // Background
+      ctx.fillStyle="rgba(10,12,20,0.90)";
+      ctx.strokeStyle="rgba(255,255,255,0.10)";
+      ctx.lineWidth=1;
+      ctx.beginPath();ctx.roundRect(pnX,pnY,pnW,pnH,4);ctx.fill();ctx.stroke();
+      // Rows
+      valE.forEach((e,i)=>{
+        const ry=pnY+vPad+i*rowH;
+        const valStr=fv(e.data[idx]);
+        // Colour swatch
+        ctx.fillStyle=e.color;
+        ctx.beginPath();ctx.roundRect(pnX+5,ry+2,3,9,1);ctx.fill();
+        // Label key
+        ctx.fillStyle="rgba(255,255,255,0.45)";
+        ctx.font="7px -apple-system,sans-serif";
+        ctx.textAlign="left";
+        ctx.fillText(e.label,pnX+12,ry+10);
+        // Numeric value
+        ctx.fillStyle=e.color;
+        ctx.font="bold 8px -apple-system,sans-serif";
+        ctx.textAlign="right";
+        ctx.fillText(valStr,pnX+pnW-5,ry+10);
+      });
+      ctx.textAlign="left";
+    }
+  }
+  datasets.forEach((ds,i)=>{const lx=ml+pw-(datasets.length-i)*56,ly=mt-6;ctx.fillStyle=ds.color;ctx.beginPath();ctx.roundRect(lx,ly-4,18,4,1);ctx.fill();ctx.fillStyle="#aab0c8";ctx.font="bold 8px -apple-system,sans-serif";ctx.textAlign="left";ctx.fillText(ds.label,lx+22,ly);});
+}
+function updateCharts(){
+  const feeds=Array.from({length:30},(_,i)=>100+i*163); // 100 → ~4900 mm/min
+  const aps=Array.from({length:25},(_,i)=>0.05+i*.4);
+  drawLineChart("chartFeed",feeds,[
+    {label:"Fc",color:"#4f8ef7",data:feeds.map(f=>compute({...state,feed:f}).Fc)},
+    {label:"Ff",color:"#f7764f",data:feeds.map(f=>compute({...state,feed:f}).Ff)},
+    {label:"Ft",color:"#4ff7a0",data:feeds.map(f=>compute({...state,feed:f}).Ft)},
+  ],"Feed Rate (mm/min)",state.feed);
+  drawLineChart("chartAp",aps,[
+    {label:"Fc",color:"#4f8ef7",data:aps.map(a=>compute({...state,ap:a}).Fc)},
+    {label:"Ff",color:"#f7764f",data:aps.map(a=>compute({...state,ap:a}).Ff)},
+    {label:"Ft",color:"#4ff7a0",data:aps.map(a=>compute({...state,ap:a}).Ft)},
+  ],"Depth of Cut (mm)",state.ap);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SLIDER ↔ NUMBER INPUT SYNC
+// ─────────────────────────────────────────────────────────────────────────────
+function syncSlider(el){
+  const min=+el.min,max=+el.max,val=+el.value;
+  el.style.setProperty("--pct",((val-min)/(max-min)*100).toFixed(1)+"%");
+}
+// Map: sliderId → numInputId
+const LINKED=[
+  ["rpm","rpmNum"],["feed","feedNum"],["ap","apNum"],
+  ["rake","rakeNum"],["clear","clearNum"],["mu","muNum"],
+  ["flutes","flutesNum"],["diameter","diamNum"],["overhang","ovhNum"],
+  ["blockL","blockLNum"],["blockW","blockWNum"],["blockH","blockHNum"],["rodL","rodLNum"],["rodD","rodDNum"],["rodSpacing","rodSpacingNum"],
+  ["nClamps","nClampsNum"],["sf","sfNum"],
+];
+// Sliders → update num inputs + call onInput
+document.querySelectorAll("input[type=range]").forEach(el=>{
+  syncSlider(el);
+  el.addEventListener("input",()=>{
+    syncSlider(el);
+    const pair=LINKED.find(([s])=>s===el.id);
+    if(pair){const ni=document.getElementById(pair[1]);if(ni)ni.value=+el.value;}
+    collectState(); updateUI();
+  });
+});
+// Num inputs → update sliders + call onInput
+LINKED.forEach(([slId,niId])=>{
+  const ni=document.getElementById(niId);
+  if(!ni)return;
+  ni.addEventListener("change",()=>{
+    const sl=document.getElementById(slId);if(!sl)return;
+    let v=parseFloat(ni.value);
+    v=Math.max(+sl.min,Math.min(+sl.max,v));
+    // Round to step
+    const step=parseFloat(sl.step)||1;
+    v=Math.round(v/step)*step;
+    ni.value=v;sl.value=v;syncSlider(sl);
+    collectState();updateUI();
+  });
+  ni.addEventListener("keydown",e=>{if(e.key==="Enter")ni.dispatchEvent(new Event("change"));});
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// COLLECT STATE FROM INPUTS
+// ─────────────────────────────────────────────────────────────────────────────
+function collectState(){
+  const g=function(id){var e=document.getElementById(id);return e?+e.value||0:0;};
+  state.rpm=g("rpm");state.feed=g("feed");state.ap=g("ap");
+  state.rake=g("rake");state.clear=g("clear");state.mu=g("mu");
+  state.flutes=g("flutes");state.diameter=g("diameter");state.overhang=g("overhang");
+  state.blockL=g("blockL");state.blockW=g("blockW");state.blockH=g("blockH");
+  state.rodL=g("rodL");state.rodD=g("rodD");state.rodSpacing=g("rodSpacing")||44;
+  state.n_clamps=g("nClamps");state.SF=g("sf");
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// BUTTON EVENT LISTENERS
+// ─────────────────────────────────────────────────────────────────────────────
+document.querySelectorAll(".mat-btn").forEach(btn=>btn.addEventListener("click",()=>{
+  document.querySelectorAll(".mat-btn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");state.mat=btn.dataset.mat;updateUI();
+}));
+document.querySelectorAll(".tm-btn").forEach(btn=>btn.addEventListener("click",()=>{
+  document.querySelectorAll(".tm-btn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");state.toolMat=btn.dataset.tm;updateUI();
+}));
+document.querySelectorAll(".wear-btn").forEach(btn=>btn.addEventListener("click",()=>{
+  document.querySelectorAll(".wear-btn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");state.wear=+btn.dataset.wear;updateUI();
+}));
+document.querySelectorAll(".fix-btn").forEach(btn=>btn.addEventListener("click",()=>{
+  document.querySelectorAll(".fix-btn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");state.fixture=btn.dataset.fix;updateUI();
+}));
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TOOL DEFLECTION SENSITIVITY CHARTS
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Wrapper that adds a y-axis label to drawLineChart
+function drawLineChartY(canvasId, xVals, datasets, xlabel, currentX, ylabel){
+  drawLineChart(canvasId, xVals, datasets, xlabel, currentX);
+  // Draw y-axis label rotated on the left
+  const canvas=document.getElementById(canvasId);
+  if(!canvas||!ylabel)return;
+  const ctx=canvas.getContext("2d");
+  ctx.save();
+  ctx.translate(10, canvas.height/2);
+  ctx.rotate(-Math.PI/2);
+  ctx.fillStyle="#8892b0";
+  ctx.font="8px -apple-system,sans-serif";
+  ctx.textAlign="center";
+  ctx.fillText(ylabel,0,0);
+  ctx.restore();
+}
+
+function drawDeflCharts(){
+  const deflColor="#4ff7a0"; // green accent for deflection
+
+  // ── δ vs Overhang L ──────────────────────────────────────────────────────
+  const Ls=Array.from({length:30},(_,i)=>10+i*7);   // 10 → 213 mm
+  drawLineChartY("chartDeflL", Ls,
+    [{label:"δ", color:deflColor, data:Ls.map(l=>compute({...state,overhang:l}).defl*1000)}],
+    "Overhang L (mm)", state.overhang, "δ (μm)"
+  );
+
+  // ── δ vs Spindle Speed N ─────────────────────────────────────────────────
+  // Higher N → higher vc → Taylor correction reduces kc → lower Fc → lower δ
+  const Ns=Array.from({length:30},(_,i)=>200+i*1000);  // 200 → 29200 RPM
+  drawLineChartY("chartDeflN", Ns,
+    [{label:"δ", color:deflColor, data:Ns.map(n=>compute({...state,rpm:n}).defl*1000)}],
+    "Spindle Speed N (RPM)", state.rpm, "δ (μm)"
+  );
+
+  // ── δ vs Feed Rate f ─────────────────────────────────────────────────────
+  const feeds=Array.from({length:30},(_,i)=>100+i*163); // 100 → ~4900 mm/min
+  drawLineChartY("chartDeflF", feeds,
+    [{label:"δ", color:deflColor, data:feeds.map(f=>compute({...state,feed:f}).defl*1000)}],
+    "Feed Rate f (mm/min)", state.feed, "δ (μm)"
+  );
+
+  // ── δ vs Depth of Cut ap ─────────────────────────────────────────────────
+  const aps=Array.from({length:30},(_,i)=>0.05+i*0.33);  // 0.05 → 9.95 mm
+  drawLineChartY("chartDeflAp", aps,
+    [{label:"δ", color:deflColor, data:aps.map(a=>compute({...state,ap:a}).defl*1000)}],
+    "Depth of Cut (mm)", state.ap, "δ (μm)"
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CLAMPING FORCE SENSITIVITY CHARTS
+// ─────────────────────────────────────────────────────────────────────────────
+function drawClampCharts(){
+  // Plot 3 lines per chart:
+  //   Anti-slide total   "#a78bfa"
+  //   Anti-lift total    "#f472b6"
+  //   Required total     "#f7e24f"  (governing = max of the two)
+
+  function clampDatasets(paramKey, values){
+    return [
+      {label:"Slide",  color:"#a78bfa",
+        data: values.map(v=>compute({...state,[paramKey]:v}).Fcl_slide * state.n_clamps)},
+      {label:"Lift",   color:"#f472b6",
+        data: values.map(v=>compute({...state,[paramKey]:v}).Fcl_lift  * state.n_clamps)},
+      {label:"Total",  color:"#f7e24f",
+        data: values.map(v=>compute({...state,[paramKey]:v}).Fcl_total)},
+    ];
+  }
+
+  // ── Fcl vs Spindle Speed N ───────────────────────────────────────────────
+  const Ns=Array.from({length:30},(_,i)=>200+i*1000);
+  drawLineChartY("chartClampN", Ns,
+    clampDatasets("rpm", Ns),
+    "Spindle Speed N (RPM)", state.rpm, "Fcl (N)"
+  );
+
+  // ── Fcl vs Feed Rate f ───────────────────────────────────────────────────
+  const feeds=Array.from({length:30},(_,i)=>100+i*163); // 100 → ~4900 mm/min
+  drawLineChartY("chartClampF", feeds,
+    clampDatasets("feed", feeds),
+    "Feed Rate f (mm/min)", state.feed, "Fcl (N)"
+  );
+
+  // ── Fcl vs Depth of Cut ap ───────────────────────────────────────────────
+  const aps=Array.from({length:30},(_,i)=>0.05+i*0.33);
+  drawLineChartY("chartClampAp", aps,
+    clampDatasets("ap", aps),
+    "Depth of Cut (mm)", state.ap, "Fcl (N)"
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────────────────────────────────
+try{updateUI();}catch(e){console.error("Simulator init error:",e);}
+
+// Global error display — shows any runtime JS errors as a banner in the page
+window.onerror=function(msg,src,line,col,err){
+  var b=document.createElement('div');
+  b.style.cssText='position:fixed;bottom:0;left:0;right:0;background:#c0392b;color:#fff;font:12px monospace;padding:8px 14px;z-index:9999;';
+  b.textContent='JS Error: '+msg+' (line '+line+')';
+  document.body.appendChild(b);
+  return false;
+};
+
+let animFrame=0;
+function animate(){
+  animFrame++;
+  const r=compute(state);
+  drawScene(r);
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+</body>
+</html>
