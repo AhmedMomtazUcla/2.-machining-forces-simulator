@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
+<meta charset="UTF-8"/><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Machining Forces Simulator</title>
-<!-- Chart.js removed — charts rendered natively via Canvas 2D API -->
+<!-- Chart.js removed - charts rendered natively via Canvas 2D API -->
 <style>
 :root{
   --bg:#0f1117;--surface:#1a1e2e;--card:#222740;--border:#2e3450;
@@ -21,7 +21,7 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,'SF Pro Di
 .header p{font-size:11px;color:var(--muted);margin-top:2px}
 .badge{background:var(--accent);color:#fff;border-radius:5px;padding:2px 7px;font-size:10px;font-weight:700;margin-left:6px}
 .layout{display:grid;grid-template-columns:320px 1fr;height:calc(100vh - 66px);overflow:hidden}
-/* ── SIDEBAR ── */
+/* ‚îÄ‚îÄ SIDEBAR ‚îÄ‚îÄ */
 .sidebar{background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:14px}
 .section-title{font-size:10px;font-weight:700;letter-spacing:1.1px;color:var(--muted);text-transform:uppercase;margin-bottom:7px}
 .divider{border:none;border-top:1px solid var(--border);margin:2px 0}
@@ -108,26 +108,26 @@ canvas.scene{border-radius:7px;background:#0a0c14;display:block}
 </head>
 <body>
 <div class="header">
-  <div class="header-icon">⚙️</div>
+  <div class="header-icon">[C]</div>
   <div>
     <h1>Machining Forces Simulator <span class="badge">PHYSICS</span></h1>
-    <p>Kienzle force model · Merchant's Circle · Real-time cutting dynamics</p>
+    <p>Kienzle force model ¬∑ Merchant's Circle ¬∑ Real-time cutting dynamics</p>
   </div>
 </div>
 <div class="layout">
-<!-- ══ SIDEBAR ══ -->
+<!-- ‚ïê‚ïê SIDEBAR ‚ïê‚ïê -->
 <div class="sidebar">
 
   <!-- Material -->
   <div>
     <div class="section-title">Workpiece Material</div>
     <div class="material-grid" id="matGrid">
-      <button class="mat-btn active" data-mat="mild_steel"><span class="mat-icon">🔩</span>Mild Steel</button>
-      <button class="mat-btn" data-mat="hardened_steel"><span class="mat-icon">🛡️</span>Hard Steel</button>
-      <button class="mat-btn" data-mat="aluminum"><span class="mat-icon">🪙</span>Aluminum</button>
-      <button class="mat-btn" data-mat="titanium"><span class="mat-icon">🚀</span>Titanium</button>
-      <button class="mat-btn" data-mat="cast_iron"><span class="mat-icon">⚫</span>Cast Iron</button>
-      <button class="mat-btn" data-mat="copper"><span class="mat-icon">🟠</span>Copper</button>
+      <button class="mat-btn active" data-mat="mild_steel"><span class="mat-icon">[Steel]</span>Mild Steel</button>
+      <button class="mat-btn" data-mat="hardened_steel"><span class="mat-icon">[Hard]</span>Hard Steel</button>
+      <button class="mat-btn" data-mat="aluminum"><span class="mat-icon">[Al]</span>Aluminum</button>
+      <button class="mat-btn" data-mat="titanium"><span class="mat-icon">[Ti]</span>Titanium</button>
+      <button class="mat-btn" data-mat="cast_iron"><span class="mat-icon">[CI]</span>Cast Iron</button>
+      <button class="mat-btn" data-mat="copper"><span class="mat-icon">[Cu]</span>Copper</button>
     </div>
   </div>
 
@@ -152,7 +152,7 @@ canvas.scene{border-radius:7px;background:#0a0c14;display:block}
     </div>
     <div class="control-group">
       <div class="control-label">
-        <span>Depth of Cut a<sub>p</sub></span>
+        <span>Depth of Cut ap</span>
         <div class="num-wrap"><input type="number" class="num-input" id="apNum" value="2.00" min="0.01" max="10" step="0.01"><span class="unit-lbl">mm</span></div>
       </div>
       <input type="range" id="ap" min="0.01" max="10" value="2.00" step="0.01"/>
@@ -165,13 +165,13 @@ canvas.scene{border-radius:7px;background:#0a0c14;display:block}
   <div>
     <div class="section-title">Cutting Tool Material</div>
     <div class="tool-mat-grid" id="tmGrid">
-      <button class="tm-btn" data-tm="hss">🔧<br>HSS</button>
-      <button class="tm-btn active" data-tm="carbide">⚙️<br>Carbide</button>
-      <button class="tm-btn" data-tm="cermet">🔵<br>Cermet</button>
-      <button class="tm-btn" data-tm="cbn">💎<br>CBN</button>
-      <button class="tm-btn" data-tm="pcd">✨<br>PCD</button>
+      <button class="tm-btn" data-tm="hss">[W]<br>HSS</button>
+      <button class="tm-btn active" data-tm="carbide">[C]<br>Carbide</button>
+      <button class="tm-btn" data-tm="cermet">[Ce]<br>Cermet</button>
+      <button class="tm-btn" data-tm="cbn">[CBN]<br>CBN</button>
+      <button class="tm-btn" data-tm="pcd">[PCD]<br>PCD</button>
     </div>
-    <div class="speed-warn" id="speedWarn">⚠️ Speed exceeds recommended limit for tool material</div>
+    <div class="speed-warn" id="speedWarn">[!] Speed exceeds recommended limit for tool material</div>
   </div>
 
   <hr class="divider"/>
@@ -181,21 +181,21 @@ canvas.scene{border-radius:7px;background:#0a0c14;display:block}
     <div class="section-title">Tool Geometry</div>
     <div class="control-group">
       <div class="control-label">
-        <span>Rake Angle γ</span>
-        <div class="num-wrap"><input type="number" class="num-input" id="rakeNum" value="10" min="-15" max="30" step="1"><span class="unit-lbl">°</span></div>
+        <span>Rake Angle gamma</span>
+        <div class="num-wrap"><input type="number" class="num-input" id="rakeNum" value="10" min="-15" max="30" step="1"><span class="unit-lbl">deg</span></div>
       </div>
       <input type="range" id="rake" min="-15" max="30" value="10" step="1"/>
     </div>
     <div class="control-group">
       <div class="control-label">
-        <span>Clearance Angle α</span>
-        <div class="num-wrap"><input type="number" class="num-input" id="clearNum" value="8" min="3" max="20" step="1"><span class="unit-lbl">°</span></div>
+        <span>Clearance Angle alpha</span>
+        <div class="num-wrap"><input type="number" class="num-input" id="clearNum" value="8" min="3" max="20" step="1"><span class="unit-lbl">deg</span></div>
       </div>
       <input type="range" id="clear" min="3" max="20" value="8" step="1"/>
     </div>
     <div class="control-group">
       <div class="control-label">
-        <span>Edge Friction μ</span>
+        <span>Edge Friction mu</span>
         <div class="num-wrap"><input type="number" class="num-input" id="muNum" value="0.30" min="0.10" max="0.80" step="0.01"><span class="unit-lbl"></span></div>
       </div>
       <input type="range" id="mu" min="0.10" max="0.80" value="0.30" step="0.01"/>
@@ -265,7 +265,7 @@ canvas.scene{border-radius:7px;background:#0a0c14;display:block}
     </div>
     <div class="control-group">
       <div class="control-label">
-        <span>Rod Spacing (C–C)</span>
+        <span>Rod Spacing (C‚ÄìC)</span>
         <div class="num-wrap"><input type="number" class="num-input" id="rodSpacingNum" value="44" min="1" max="350" step="0.01"><span class="unit-lbl">mm</span></div>
       </div>
       <input type="range" id="rodSpacing" min="1" max="350" value="44" step="0.01"/>
@@ -278,9 +278,9 @@ canvas.scene{border-radius:7px;background:#0a0c14;display:block}
   <div>
     <div class="section-title">Tool Wear Condition</div>
     <div class="wear-selector">
-      <button class="wear-btn active" data-wear="1.0">🟢 Fresh</button>
-      <button class="wear-btn" data-wear="1.25">🟡 Worn</button>
-      <button class="wear-btn" data-wear="1.60">🔴 Severe</button>
+      <button class="wear-btn active" data-wear="1.0">(*) Fresh</button>
+      <button class="wear-btn" data-wear="1.25">(*) Worn</button>
+      <button class="wear-btn" data-wear="1.60">(*) Severe</button>
     </div>
   </div>
 
@@ -290,11 +290,11 @@ canvas.scene{border-radius:7px;background:#0a0c14;display:block}
   <div>
     <div class="section-title">Fixture &amp; Clamping Setup</div>
     <div class="fix-grid" id="fixGrid">
-      <button class="fix-btn" data-fix="strap">🔧 Strap<br><span style="font-size:9px;opacity:.7">μ=0.15</span></button>
-      <button class="fix-btn active" data-fix="vise">🗜️ Vise<br><span style="font-size:9px;opacity:.7">μ=0.35</span></button>
-      <button class="fix-btn" data-fix="serrated">⚙️ Serrated<br><span style="font-size:9px;opacity:.7">μ=0.55</span></button>
-      <button class="fix-btn" data-fix="vacuum">💨 Vacuum<br><span style="font-size:9px;opacity:.7">μ=0.70</span></button>
-      <button class="fix-btn" data-fix="spring" style="grid-column:span 2">🌀 Spring-Loaded<br><span style="font-size:9px;opacity:.7">μ=0.30 · consistent preload</span></button>
+      <button class="fix-btn" data-fix="strap">[W] Strap<br><span style="font-size:9px;opacity:.7">mu=0.15</span></button>
+      <button class="fix-btn active" data-fix="vise">üóúÔ∏è Vise<br><span style="font-size:9px;opacity:.7">mu=0.35</span></button>
+      <button class="fix-btn" data-fix="serrated">[C] Serrated<br><span style="font-size:9px;opacity:.7">mu=0.55</span></button>
+      <button class="fix-btn" data-fix="vacuum">[Vac] Vacuum<br><span style="font-size:9px;opacity:.7">mu=0.70</span></button>
+      <button class="fix-btn" data-fix="spring" style="grid-column:span 2">[SP] Spring-Loaded<br><span style="font-size:9px;opacity:.7">mu=0.30 ¬∑ consistent preload</span></button>
     </div>
     <div style="margin-top:10px">
       <div class="control-group">
@@ -307,7 +307,7 @@ canvas.scene{border-radius:7px;background:#0a0c14;display:block}
       <div class="control-group">
         <div class="control-label">
           <span>Safety Factor SF</span>
-          <div class="num-wrap"><input type="number" class="num-input" id="sfNum" value="1.2" min="1.0" max="4.0" step="0.1"><span class="unit-lbl">×</span></div>
+          <div class="num-wrap"><input type="number" class="num-input" id="sfNum" value="1.2" min="1.0" max="4.0" step="0.1"><span class="unit-lbl">x</span></div>
         </div>
         <input type="range" id="sf" min="1.0" max="4.0" value="1.2" step="0.1"/>
       </div>
@@ -320,10 +320,10 @@ canvas.scene{border-radius:7px;background:#0a0c14;display:block}
   <div>
     <div class="section-title">Computed Forces</div>
     <div class="results-strip">
-      <div class="force-card fc"><div class="force-label">Cutting Force Fc</div><div class="force-value fc" id="fcVal">—</div><div class="force-unit">N</div></div>
-      <div class="force-card ff"><div class="force-label">Feed Force Ff</div><div class="force-value ff" id="ffVal">—</div><div class="force-unit">N</div></div>
-      <div class="force-card ft"><div class="force-label">Thrust Force Ft</div><div class="force-value ft" id="ftVal">—</div><div class="force-unit">N</div></div>
-      <div class="force-card fr"><div class="force-label">Resultant Fr</div><div class="force-value fr" id="frVal">—</div><div class="force-unit">N</div></div>
+      <div class="force-card fc"><div class="force-label">Cutting Force Fc</div><div class="force-value fc" id="fcVal">-</div><div class="force-unit">N</div></div>
+      <div class="force-card ff"><div class="force-label">Feed Force Ff</div><div class="force-value ff" id="ffVal">-</div><div class="force-unit">N</div></div>
+      <div class="force-card ft"><div class="force-label">Thrust Force Ft</div><div class="force-value ft" id="ftVal">-</div><div class="force-unit">N</div></div>
+      <div class="force-card fr"><div class="force-label">Resultant Fr</div><div class="force-value fr" id="frVal">-</div><div class="force-unit">N</div></div>
     </div>
   </div>
 
@@ -333,13 +333,13 @@ canvas.scene{border-radius:7px;background:#0a0c14;display:block}
   <div>
     <div class="section-title">Clamping Forces Required</div>
     <div class="clamp-strip">
-      <div class="clamp-card"><div class="clamp-label">Anti-Slide / Clamp</div><div class="clamp-value" id="fclSlideVal">—</div><div class="clamp-unit">N</div></div>
-      <div class="clamp-card"><div class="clamp-label">Anti-Lift / Clamp</div><div class="clamp-value" id="fclLiftVal">—</div><div class="clamp-unit">N</div></div>
-      <div class="clamp-card"><div class="clamp-label">Required / Clamp</div><div class="clamp-value" id="fclPerVal">—</div><div class="clamp-unit">N</div></div>
-      <div class="clamp-card"><div class="clamp-label">Fixture μ</div><div class="clamp-value" id="fclMuVal">—</div><div class="clamp-unit">coeff.</div></div>
+      <div class="clamp-card"><div class="clamp-label">Anti-Slide / Clamp</div><div class="clamp-value" id="fclSlideVal">-</div><div class="clamp-unit">N</div></div>
+      <div class="clamp-card"><div class="clamp-label">Anti-Lift / Clamp</div><div class="clamp-value" id="fclLiftVal">-</div><div class="clamp-unit">N</div></div>
+      <div class="clamp-card"><div class="clamp-label">Required / Clamp</div><div class="clamp-value" id="fclPerVal">-</div><div class="clamp-unit">N</div></div>
+      <div class="clamp-card"><div class="clamp-label">Fixture mu</div><div class="clamp-value" id="fclMuVal">-</div><div class="clamp-unit">coeff.</div></div>
       <div class="clamp-card total">
-        <div><div class="clamp-label">Total Clamping Force</div><div class="clamp-value total-v" id="fclTotalVal">—</div><div class="clamp-unit">N</div></div>
-        <div id="safeBadge" class="safe-badge safe-ok">✅ Safe</div>
+        <div><div class="clamp-label">Total Clamping Force</div><div class="clamp-value total-v" id="fclTotalVal">-</div><div class="clamp-unit">N</div></div>
+        <div id="safeBadge" class="safe-badge safe-ok">[OK] Safe</div>
       </div>
     </div>
   </div>
@@ -349,26 +349,26 @@ canvas.scene{border-radius:7px;background:#0a0c14;display:block}
   <!-- Derived Parameters -->
   <div>
     <div class="section-title">Derived Parameters</div>
-    <div class="stat-row"><span class="stat-key">Cutting Speed vc</span><span class="stat-val" id="vcDerived">—</span></div>
-    <div class="stat-row"><span class="stat-key">Shear Angle φ</span><span class="stat-val" id="phiVal">—</span></div>
-    <div class="stat-row"><span class="stat-key">Cutting Power Pc</span><span class="stat-val" id="pcVal">—</span></div>
-    <div class="stat-row"><span class="stat-key">Specific Force kc</span><span class="stat-val" id="kcVal">—</span></div>
-    <div class="stat-row"><span class="stat-key">Chip Thick. Ratio r</span><span class="stat-val" id="rVal">—</span></div>
-    <div class="stat-row"><span class="stat-key">Chip Load fz</span><span class="stat-val" id="fzVal">—</span></div>
-    <div class="stat-row"><span class="stat-key">Tool Deflection δ</span><span class="stat-val" id="deflVal">—</span></div>
-    <div class="stat-row"><span class="stat-key">θ Fc–Ft plane</span><span class="stat-val" id="thetaCtVal">—</span></div>
-    <div class="stat-row"><span class="stat-key">θ Fc–Ff plane</span><span class="stat-val" id="thetaCfVal">—</span></div>
-    <div class="stat-row"><span class="stat-key">θ 3D (from Fc axis)</span><span class="stat-val" id="theta3dVal">—</span></div>
-    <div class="stat-row"><span class="stat-key">Cutting Temp. ≈</span><span class="stat-val" id="tempVal">—</span></div>
+    <div class="stat-row"><span class="stat-key">Cutting Speed vc</span><span class="stat-val" id="vcDerived">-</span></div>
+    <div class="stat-row"><span class="stat-key">Shear Angle phi</span><span class="stat-val" id="phiVal">-</span></div>
+    <div class="stat-row"><span class="stat-key">Cutting Power Pc</span><span class="stat-val" id="pcVal">-</span></div>
+    <div class="stat-row"><span class="stat-key">Specific Force kc</span><span class="stat-val" id="kcVal">-</span></div>
+    <div class="stat-row"><span class="stat-key">Chip Thick. Ratio r</span><span class="stat-val" id="rVal">-</span></div>
+    <div class="stat-row"><span class="stat-key">Chip Load fz</span><span class="stat-val" id="fzVal">-</span></div>
+    <div class="stat-row"><span class="stat-key">Tool Deflection delta</span><span class="stat-val" id="deflVal">-</span></div>
+    <div class="stat-row"><span class="stat-key">Œ∏ Fc‚ÄìFt plane</span><span class="stat-val" id="thetaCtVal">-</span></div>
+    <div class="stat-row"><span class="stat-key">Œ∏ Fc‚ÄìFf plane</span><span class="stat-val" id="thetaCfVal">-</span></div>
+    <div class="stat-row"><span class="stat-key">Œ∏ 3D (from Fc axis)</span><span class="stat-val" id="theta3dVal">-</span></div>
+    <div class="stat-row"><span class="stat-key">Cutting Temp. ‚âà</span><span class="stat-val" id="tempVal">-</span></div>
   </div>
 
 </div><!-- /sidebar -->
 
-<!-- ══ MAIN PANEL ══ -->
+<!-- ‚ïê‚ïê MAIN PANEL ‚ïê‚ïê -->
 <div class="main-panel">
   <div class="canvas-row">
     <div class="viz-card">
-      <div class="viz-title">Machining Scene — Force Vectors</div>
+      <div class="viz-title">Machining Scene - Force Vectors</div>
       <canvas id="sceneCanvas" class="scene" width="440" height="290"></canvas>
       <div class="legend" style="margin-top:8px">
         <div class="legend-item"><div class="legend-dot" style="background:var(--fc)"></div>Fc (cutting)</div>
@@ -381,9 +381,9 @@ canvas.scene{border-radius:7px;background:#0a0c14;display:block}
       <div class="viz-title">Merchant's Circle</div>
       <canvas id="merchantCanvas" class="scene" width="440" height="290"></canvas>
       <div class="legend" style="margin-top:8px">
-        <div class="legend-item"><div class="legend-dot" style="background:#a78bfa"></div>φ shear angle</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#f472b6"></div>λ friction angle</div>
-        <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>γ rake angle</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#a78bfa"></div>phi shear angle</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f472b6"></div>lambda friction angle</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>gamma rake angle</div>
       </div>
     </div>
   </div>
@@ -401,22 +401,22 @@ canvas.scene{border-radius:7px;background:#0a0c14;display:block}
 
   <div class="chart-row">
     <div class="chart-card">
-      <div class="viz-title">Tool Deflection δ vs. Overhang L</div>
+      <div class="viz-title">Tool Deflection delta vs. Overhang L</div>
       <div class="chart-canvas-wrap"><canvas id="chartDeflL" width="440" height="155" style="width:100%;display:block;border-radius:5px"></canvas></div>
     </div>
     <div class="chart-card">
-      <div class="viz-title">Tool Deflection δ vs. Spindle Speed N</div>
+      <div class="viz-title">Tool Deflection delta vs. Spindle Speed N</div>
       <div class="chart-canvas-wrap"><canvas id="chartDeflN" width="440" height="155" style="width:100%;display:block;border-radius:5px"></canvas></div>
     </div>
   </div>
 
   <div class="chart-row">
     <div class="chart-card">
-      <div class="viz-title">Tool Deflection δ vs. Feed Rate f</div>
+      <div class="viz-title">Tool Deflection delta vs. Feed Rate f</div>
       <div class="chart-canvas-wrap"><canvas id="chartDeflF" width="440" height="155" style="width:100%;display:block;border-radius:5px"></canvas></div>
     </div>
     <div class="chart-card">
-      <div class="viz-title">Tool Deflection δ vs. Depth of Cut</div>
+      <div class="viz-title">Tool Deflection delta vs. Depth of Cut</div>
       <div class="chart-canvas-wrap"><canvas id="chartDeflAp" width="440" height="155" style="width:100%;display:block;border-radius:5px"></canvas></div>
     </div>
   </div>
@@ -438,7 +438,7 @@ canvas.scene{border-radius:7px;background:#0a0c14;display:block}
   </div>
 
   <div class="viz-card">
-    <div class="viz-title">Fixture &amp; Clamping Diagram — Force Balance</div>
+    <div class="viz-title">Fixture &amp; Clamping Diagram - Force Balance</div>
     <canvas id="clampCanvas" class="scene" width="880" height="210" style="width:100%"></canvas>
     <div class="legend" style="margin-top:8px">
       <div class="legend-item"><div class="legend-dot" style="background:#a78bfa"></div>Clamping force</div>
@@ -449,7 +449,7 @@ canvas.scene{border-radius:7px;background:#0a0c14;display:block}
   </div>
 
   <div class="viz-card">
-    <div class="viz-title">Workpiece Top View — Clamp Layout &amp; Locators</div>
+    <div class="viz-title">Workpiece Top View - Clamp Layout &amp; Locators</div>
     <canvas id="topViewCanvas" class="scene" width="880" height="310" style="width:100%"></canvas>
     <div class="legend" style="margin-top:8px">
       <div class="legend-item"><div class="legend-dot" style="background:#a78bfa"></div>Clamp</div>
@@ -462,17 +462,17 @@ canvas.scene{border-radius:7px;background:#0a0c14;display:block}
   <div class="info-bar">
     <div class="section-title" style="margin-bottom:8px">Material &amp; Tool Properties</div>
     <div class="info-grid">
-      <div class="info-item"><div class="info-item-label">kc1 (N/mm²)</div><div class="info-item-value" id="kc1Disp">—</div></div>
-      <div class="info-item"><div class="info-item-label">mc exponent</div><div class="info-item-value" id="mcDisp">—</div></div>
-      <div class="info-item"><div class="info-item-label">Hardness HB</div><div class="info-item-value" id="hbDisp">—</div></div>
-      <div class="info-item"><div class="info-item-label">Tool Material</div><div class="info-item-value" id="tmDisp">—</div></div>
+      <div class="info-item"><div class="info-item-label">kc1 (N/mm¬≤)</div><div class="info-item-value" id="kc1Disp">-</div></div>
+      <div class="info-item"><div class="info-item-label">mc exponent</div><div class="info-item-value" id="mcDisp">-</div></div>
+      <div class="info-item"><div class="info-item-label">Hardness HB</div><div class="info-item-value" id="hbDisp">-</div></div>
+      <div class="info-item"><div class="info-item-label">Tool Material</div><div class="info-item-value" id="tmDisp">-</div></div>
     </div>
   </div>
 </div><!-- /main-panel -->
 </div><!-- /layout -->
 
 <script>
-// ── Safari polyfill: ctx.roundRect() requires Safari 15.4+ ──────────────────
+// ‚îÄ‚îÄ Safari polyfill: ctx.roundRect() requires Safari 15.4+ ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 // This shim makes it work on ALL Safari / WebKit versions.
 if(!CanvasRenderingContext2D.prototype.roundRect){
   CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){
@@ -491,9 +491,9 @@ if(!CanvasRenderingContext2D.prototype.roundRect){
     this.closePath();
   };
 }
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 // DATABASES
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 const MATERIALS = {
   mild_steel:     {name:"Mild Steel",   kc1:1500,mc:.25,hb:160,color:"#4f8ef7"},
   hardened_steel: {name:"Hard Steel",   kc1:2600,mc:.20,hb:380,color:"#a78bfa"},
@@ -511,9 +511,9 @@ const TOOL_MATS = {
 };
 const FIXTURE_MU={strap:.15,vise:.35,serrated:.55,vacuum:.70,spring:.30};
 
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 // STATE
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 let state={
   mat:"mild_steel", toolMat:"carbide",
   rpm:3200, feed:640, ap:2.0,
@@ -524,9 +524,9 @@ let state={
   n_clamps:4, SF:1.2, fixture:"vise",
 };
 
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 // PHYSICS ENGINE
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 function compute(s){
   const mat=MATERIALS[s.mat];
   const tm=TOOL_MATS[s.toolMat];
@@ -536,7 +536,7 @@ function compute(s){
   const fz = s.rpm > 0 ? (s.feed / s.rpm) / s.flutes : 0.001;
   const h=fz, b=s.ap;
   const mu=Math.min(.80, s.mu*tm.mu_f);
-  // Taylor-type velocity correction: higher vc → material softens slightly → lower kc
+  // Taylor-type velocity correction: higher vc -> material softens slightly -> lower kc
   const vc_corr = vc > 0 ? Math.pow(100/vc, 0.08) : 1;
   const kc=mat.kc1*Math.pow(h,-(mat.mc))*s.wear*tm.kc_f*vc_corr;
   const Fc=kc*b*h;
@@ -572,25 +572,25 @@ function compute(s){
   };
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 // UPDATE UI
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 const fmt=(n,d=0)=>n.toFixed(d);
 function updateUI(){
   const r=compute(state);
   const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
   set("fcVal",fmt(r.Fc,1)); set("ffVal",fmt(r.Ff,1)); set("ftVal",fmt(r.Ft,1)); set("frVal",fmt(r.Fr,1));
   set("vcDerived",fmt(r.vc,1)+" m/min");
-  set("phiVal",fmt(r.phi,1)+"°");
+  set("phiVal",fmt(r.phi,1)+"deg");
   set("pcVal",fmt(r.Pc,2)+" kW");
-  set("kcVal",fmt(r.kc,0)+" N/mm²");
+  set("kcVal",fmt(r.kc,0)+" N/mm¬≤");
   set("rVal",fmt(r.r_chip,3));
   set("fzVal",r.fz.toFixed(3)+" mm/tooth");
-  set("deflVal",r.defl<.001?(r.defl*1000).toFixed(2)+" μm":r.defl.toFixed(4)+" mm");
-  set("thetaCtVal",fmt(r.theta_ct,1)+"°");
-  set("thetaCfVal",fmt(r.theta_cf,1)+"°");
-  set("theta3dVal",fmt(r.theta_3d,1)+"°");
-  set("tempVal",fmt(r.temp,0)+" °C");
+  set("deflVal",r.defl<.001?(r.defl*1000).toFixed(2)+" um":r.defl.toFixed(4)+" mm");
+  set("thetaCtVal",fmt(r.theta_ct,1)+"deg");
+  set("thetaCfVal",fmt(r.theta_cf,1)+"deg");
+  set("theta3dVal",fmt(r.theta_3d,1)+"deg");
+  set("tempVal",fmt(r.temp,0)+" degC");
   set("kc1Disp",r.mat.kc1); set("mcDisp",r.mat.mc); set("hbDisp",r.mat.hb);
   set("tmDisp",r.tm.name);
   set("fclSlideVal",fmt(r.Fcl_slide,1)); set("fclLiftVal",fmt(r.Fcl_lift,1));
@@ -598,25 +598,25 @@ function updateUI(){
   set("fclTotalVal",fmt(r.Fcl_total,1));
   const badge=document.getElementById("safeBadge");
   badge.className="safe-badge safe-"+(r.clamp_ok==="ok"?"ok":r.clamp_ok==="warn"?"warn":"fail");
-  badge.textContent=r.clamp_ok==="ok"?"✅ Safe":r.clamp_ok==="warn"?"⚠️ Marginal":"🚨 Unsafe";
+  badge.textContent=r.clamp_ok==="ok"?"[OK] Safe":r.clamp_ok==="warn"?"[!] Marginal":"[!!] Unsafe";
   const warn=document.getElementById("speedWarn");
   warn.classList.toggle("show",r.speed_warn);
   drawScene(r); drawMerchant(r); drawClamp(r); drawTopView(r); updateCharts(); drawDeflCharts(); drawClampCharts();
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 // GEOMETRY HELPERS (dynamic from state)
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 function getGeo(){
   const BW=state.blockL/2, BD=state.blockW/2, BH=state.blockH;
   const RL=state.rodL, RR=state.rodD/2;
   const RZ=0;
 
-  // Rod positions — use rodSpacing (C–C), clamped so rods stay inside the block
+  // Rod positions - use rodSpacing (C‚ÄìC), clamped so rods stay inside the block
   const halfSpacing=Math.min(state.rodSpacing/2, BW-RR-4);
   const R1x=-halfSpacing, R2x=halfSpacing;
 
-  // ── CLAMP geometry — scales with rod size and block ───────────────────────
+  // ‚îÄ‚îÄ CLAMP geometry - scales with rod size and block ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
   // Contact face: just touching the rod surface (+Z side)
   const clampFZ = RZ + RR + 1;
   // Body depth: proportional to rod diameter, bounded by block half-depth
@@ -629,11 +629,11 @@ function getGeo(){
   const clampY1 = -RL + Math.max(2, RL * 0.08);
   const clampY2 = clampY1 + RL * 0.82;
 
-  // ── DATUM block — mirrors the clamp, opposite side (−Z) ──────────────────
-  const datumFZ = -(RZ + RR + 1);           // contact face (−Z side)
+  // ‚îÄ‚îÄ DATUM block - mirrors the clamp, opposite side (‚àíZ) ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
+  const datumFZ = -(RZ + RR + 1);           // contact face (‚àíZ side)
   const datumBZ = datumFZ - clampBodyDepth; // same depth as clamp
 
-  // ── SPRING geometry — behind the clamp ───────────────────────────────────
+  // ‚îÄ‚îÄ SPRING geometry - behind the clamp ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
   const springGap   = Math.max(1, clampBodyDepth * 0.08);
   const springDepth = Math.max(RR * 2.5, clampBodyDepth * 1.3, 10);
   const spZ1 = clampBZ + springGap;
@@ -661,9 +661,9 @@ function getGeo(){
   };
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 // SCENE CANVAS
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 function drawScene(r){
   const canvas=document.getElementById("sceneCanvas");
   const ctx=canvas.getContext("2d");
@@ -733,7 +733,7 @@ function drawScene(r){
   fillFace([p(-clampW,clampY1,clampFZ),p(clampW,clampY1,clampFZ),p(clampW,clampY2,clampFZ),p(-clampW,clampY2,clampFZ)],cfg,"#7a9ab8",2);
   fillFace([p(clampW,clampY1,clampFZ),p(clampW,clampY1,clampBZ),p(clampW,clampY2,clampBZ),p(clampW,clampY2,clampFZ)],CC+"77",CC+"aa",1);
 
-  // 4b. Datum/Locator block (fixed, −Z side — opposite to clamp)
+  // 4b. Datum/Locator block (fixed, ‚àíZ side - opposite to clamp)
   const DC="#2d3748";           // datum colour (dark charcoal)
   // Visible faces in oblique projection (negative Z = appears to upper-left)
   // Top face
@@ -761,7 +761,7 @@ function drawScene(r){
   ctx.fillStyle="#8899aa";ctx.font="bold 7px sans-serif";ctx.textAlign="center";
   ctx.fillText("DATUM BLOCK",dlbl.x,dlbl.y);ctx.textAlign="left";
 
-  // 5. Contact markers — BOTH sides of each rod
+  // 5. Contact markers - BOTH sides of each rod
   const cmY=(clampY1+clampY2)/2;
   [R1x,R2x].forEach(rx=>{
     // Clamp-side contact (spring pushing)
@@ -785,7 +785,7 @@ function drawScene(r){
   ctx.beginPath(); ctx.moveTo(tipPt.x,tipPt.y); ctx.lineTo(shankPt.x,shankPt.y); ctx.lineTo(shankPt.x-16,shankPt.y+8); ctx.lineTo(tipPt.x-16,tipPt.y+8); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.strokeStyle="#8899bb"; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(tipPt.x,tipPt.y); ctx.lineTo(tipPt.x-16,tipPt.y+8); ctx.stroke();
   ctx.fillStyle="#8892b0"; ctx.font="7px sans-serif";
-  ctx.fillText(state.toolMat.toUpperCase()+" γ="+state.rake+"° Ø"+state.diameter+" z"+state.flutes,shankPt.x-4,shankPt.y-6);
+  ctx.fillText(state.toolMat.toUpperCase()+" gamma="+state.rake+"deg O"+state.diameter+" z"+state.flutes,shankPt.x-4,shankPt.y-6);
   // Chip
   const phiRad=r.phi*Math.PI/180;
   const chipPt={x:tipPt.x+50*Math.cos(phiRad),y:tipPt.y-50*Math.sin(phiRad)};
@@ -793,7 +793,7 @@ function drawScene(r){
   ctx.beginPath(); ctx.moveTo(tipPt.x,tipPt.y); ctx.lineTo(chipPt.x,chipPt.y); ctx.stroke(); ctx.setLineDash([]);
   ctx.strokeStyle="#f7c94f77"; ctx.lineWidth=3;
   ctx.beginPath(); ctx.moveTo(chipPt.x,chipPt.y); ctx.quadraticCurveTo(chipPt.x-8,chipPt.y-25,chipPt.x+20,chipPt.y-48); ctx.stroke();
-  ctx.fillStyle=matCol+"88"; ctx.font="8px sans-serif"; ctx.fillText("φ="+fmt(r.phi,1)+"°",chipPt.x+4,chipPt.y-4);
+  ctx.fillStyle=matCol+"88"; ctx.font="8px sans-serif"; ctx.fillText("phi="+fmt(r.phi,1)+"deg",chipPt.x+4,chipPt.y-4);
   // 7. Force arrows
   const MAX_A=75;
   const scFc=Math.min(MAX_A/r.Fc,.14),scFf=Math.min(MAX_A/r.Ff,.14),scFt=Math.min(MAX_A/r.Ft,.14),scFr=Math.min(MAX_A/r.Fr,.11);
@@ -820,7 +820,7 @@ function drawScene(r){
   ctx.strokeStyle="#f7e24f88";ctx.lineWidth=1.5;ctx.setLineDash([3,3]);
   ctx.beginPath();ctx.arc(tipPt.x,tipPt.y,arcR,frAng,0);ctx.stroke();ctx.setLineDash([]);
   ctx.fillStyle="#f7e24f";ctx.font="bold 9px sans-serif";ctx.textAlign="center";
-  ctx.fillText("θ="+fmt(r.theta_ct,1)+"°",tipPt.x+(arcR+12)*Math.cos(frAng/2),tipPt.y+(arcR+12)*Math.sin(frAng/2));
+  ctx.fillText("Œ∏="+fmt(r.theta_ct,1)+"deg",tipPt.x+(arcR+12)*Math.cos(frAng/2),tipPt.y+(arcR+12)*Math.sin(frAng/2));
   ctx.textAlign="left";
   // Deflection
   const deflPx=Math.min(r.defl*40,15);
@@ -828,10 +828,10 @@ function drawScene(r){
   ctx.strokeStyle=dCol+"cc";ctx.lineWidth=1.5;ctx.setLineDash([3,3]);
   ctx.beginPath();ctx.moveTo(tipPt.x,tipPt.y);ctx.lineTo(tipPt.x+deflPx,tipPt.y-deflPx*.4);ctx.stroke();ctx.setLineDash([]);
   ctx.fillStyle=dCol;ctx.font="8px sans-serif";
-  ctx.fillText(r.defl<.001?"δ="+(r.defl*1000).toFixed(1)+"μm":"δ="+r.defl.toFixed(3)+"mm",tipPt.x+deflPx+3,tipPt.y-deflPx*.4+3);
+  ctx.fillText(r.defl<.001?"delta="+(r.defl*1000).toFixed(1)+"um":"delta="+r.defl.toFixed(3)+"mm",tipPt.x+deflPx+3,tipPt.y-deflPx*.4+3);
   // Axes
   const axO=p(BW+18,-RL-12,0),axX=p(BW+34,-RL-12,0),axY=p(BW+18,-RL+4,0),axZ=p(BW+18,-RL-12,16);
-  [[axX,"#4f8ef7","X"],[axZ,"#4ff7a0","−Z"]].forEach(([ep,col,lbl])=>{
+  [[axX,"#4f8ef7","X"],[axZ,"#4ff7a0","‚àíZ"]].forEach(([ep,col,lbl])=>{
     ctx.strokeStyle=col+"aa";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(axO.x,axO.y);ctx.lineTo(ep.x,ep.y);ctx.stroke();
     ctx.fillStyle=col;ctx.font="8px sans-serif";ctx.fillText(lbl,ep.x+3,ep.y+3);
   });
@@ -855,12 +855,12 @@ function drawScene(r){
   ctx.textAlign="left";
   // Bottom strip
   ctx.fillStyle="rgba(255,255,255,.4)";ctx.font="8px sans-serif";
-  ctx.fillText("vc="+fmt(r.vc,1)+"m/min  N="+Math.round(state.rpm)+"RPM  fz="+r.fz.toFixed(3)+"mm  δ="+(r.defl<.001?(r.defl*1000).toFixed(1)+"μm":r.defl.toFixed(3)+"mm"),10,H-10);
+  ctx.fillText("vc="+fmt(r.vc,1)+"m/min  N="+Math.round(state.rpm)+"RPM  fz="+r.fz.toFixed(3)+"mm  delta="+(r.defl<.001?(r.defl*1000).toFixed(1)+"um":r.defl.toFixed(3)+"mm"),10,H-10);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 // CLAMPING DIAGRAM
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 function drawClamp(r){
   const canvas=document.getElementById("clampCanvas");
   const ctx=canvas.getContext("2d");
@@ -949,7 +949,7 @@ function drawClamp(r){
   ctx.beginPath();ctx.roundRect(px,py,pw,ph,6);ctx.fill();ctx.stroke();
   ctx.fillStyle="rgba(255,255,255,.35)";ctx.font="bold 8px -apple-system,sans-serif";ctx.textAlign="left";ctx.fillText("CLAMPING ANALYSIS",px+9,py+13);
   ctx.strokeStyle="rgba(255,255,255,.07)";ctx.beginPath();ctx.moveTo(px+7,py+18);ctx.lineTo(px+pw-7,py+18);ctx.stroke();
-  const rows=[["Anti-slide/clamp",r.Fcl_slide.toFixed(1)+" N","#a78bfa"],["Anti-lift/clamp",r.Fcl_lift.toFixed(1)+" N","#a78bfa"],["Required/clamp",r.Fcl_per.toFixed(1)+" N","#f472b6"],["Fixture μ",r.mu_f.toFixed(2),"#8892b0"],["Total clamping",r.Fcl_total.toFixed(1)+" N","#f472b6"],["Clamps",state.n_clamps+"×"+state.fixture,"#8892b0"],["Safety Factor","SF="+state.SF.toFixed(1)+"×",safeColor]];
+  const rows=[["Anti-slide/clamp",r.Fcl_slide.toFixed(1)+" N","#a78bfa"],["Anti-lift/clamp",r.Fcl_lift.toFixed(1)+" N","#a78bfa"],["Required/clamp",r.Fcl_per.toFixed(1)+" N","#f472b6"],["Fixture mu",r.mu_f.toFixed(2),"#8892b0"],["Total clamping",r.Fcl_total.toFixed(1)+" N","#f472b6"],["Clamps",state.n_clamps+"x"+state.fixture,"#8892b0"],["Safety Factor","SF="+state.SF.toFixed(1)+"x",safeColor]];
   rows.forEach(([k,v,c],i)=>{
     const ry=py+22+i*21;ctx.fillStyle="rgba(255,255,255,.42)";ctx.font="8px sans-serif";ctx.textAlign="left";ctx.fillText(k,px+9,ry+7);
     ctx.fillStyle=c;ctx.font="bold 9px sans-serif";ctx.textAlign="right";ctx.fillText(v,px+pw-7,ry+7);
@@ -958,14 +958,14 @@ function drawClamp(r){
   ctx.fillStyle=r.clamp_ok==="ok"?"rgba(79,247,160,.12)":r.clamp_ok==="warn"?"rgba(247,226,79,.12)":"rgba(247,118,79,.15)";
   ctx.strokeStyle=safeColor+"44";ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(px+7,bpy,pw-14,13,3);ctx.fill();ctx.stroke();
   ctx.fillStyle=safeColor;ctx.font="bold 7px sans-serif";ctx.textAlign="center";
-  ctx.fillText(r.clamp_ok==="ok"?"✅ ADEQUATE (SF="+state.SF.toFixed(1)+"×)":r.clamp_ok==="warn"?"⚠️ MARGINAL":"🚨 INSUFFICIENT",px+pw/2,bpy+9);ctx.textAlign="left";
-  ctx.fillStyle=safeColor;ctx.font="bold 9px sans-serif";ctx.fillText(r.clamp_ok==="ok"?"✓ Clamping adequate":r.clamp_ok==="warn"?"⚠ Marginal SF":"✗ Insufficient",10,H-8);
-  ctx.fillStyle="#8892b0";ctx.font="9px sans-serif";ctx.fillText("  "+state.n_clamps+" clamps · "+state.fixture.toUpperCase()+" μ="+r.mu_f.toFixed(2)+" · per clamp: "+r.Fcl_per.toFixed(1)+"N · total: "+r.Fcl_total.toFixed(1)+"N",120,H-8);
+  ctx.fillText(r.clamp_ok==="ok"?"[OK] ADEQUATE (SF="+state.SF.toFixed(1)+"x)":r.clamp_ok==="warn"?"[!] MARGINAL":"[!!] INSUFFICIENT",px+pw/2,bpy+9);ctx.textAlign="left";
+  ctx.fillStyle=safeColor;ctx.font="bold 9px sans-serif";ctx.fillText(r.clamp_ok==="ok"?"‚úì Clamping adequate":r.clamp_ok==="warn"?"[!] Marginal SF":"‚úó Insufficient",10,H-8);
+  ctx.fillStyle="#8892b0";ctx.font="9px sans-serif";ctx.fillText("  "+state.n_clamps+" clamps ¬∑ "+state.fixture.toUpperCase()+" mu="+r.mu_f.toFixed(2)+" ¬∑ per clamp: "+r.Fcl_per.toFixed(1)+"N ¬∑ total: "+r.Fcl_total.toFixed(1)+"N",120,H-8);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 // MERCHANT'S CIRCLE
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 function drawMerchant(r){
   const canvas=document.getElementById("merchantCanvas");
   const ctx=canvas.getContext("2d");
@@ -987,16 +987,16 @@ function drawMerchant(r){
   ctx.fillStyle="#4ff7a0";ctx.fillText("Ft",cx+radius*.88+5,cy-radius*.5+11);
   // Angle arcs
   const arcA=(cx,cy,r,a1,a2,color,label,lx,ly)=>{ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cx,cy,r,-a2,-a1);ctx.stroke();ctx.fillStyle=color;ctx.font="10px sans-serif";ctx.fillText(label,cx+lx,cy+ly);};
-  arcA(cx,cy,40,0,phiRad,"#a78bfa","φ="+fmt(r.phi,0)+"°",42,-14);
-  arcA(cx,cy,28,0,lambdaRad,"#f472b6","λ="+fmt(r.lambda,0)+"°",8,-30);
-  ctx.fillStyle="#4f8ef7";ctx.font="10px sans-serif";ctx.fillText("γ="+state.rake+"°",cx+radius*.1,cy-radius*.7);
+  arcA(cx,cy,40,0,phiRad,"#a78bfa","phi="+fmt(r.phi,0)+"deg",42,-14);
+  arcA(cx,cy,28,0,lambdaRad,"#f472b6","lambda="+fmt(r.lambda,0)+"deg",8,-30);
+  ctx.fillStyle="#4f8ef7";ctx.font="10px sans-serif";ctx.fillText("gamma="+state.rake+"deg",cx+radius*.1,cy-radius*.7);
   ctx.strokeStyle="rgba(255,255,255,.2)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx-6,cy);ctx.lineTo(cx+6,cy);ctx.stroke();ctx.beginPath();ctx.moveTo(cx,cy-6);ctx.lineTo(cx,cy+6);ctx.stroke();
-  ctx.fillStyle="var(--muted,#8892b0)";ctx.font="9px sans-serif";ctx.fillText("Merchant's Circle — Orthogonal Cutting",10,H-10);
+  ctx.fillStyle="var(--muted,#8892b0)";ctx.font="9px sans-serif";ctx.fillText("Merchant's Circle - Orthogonal Cutting",10,H-10);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 // TOP-VIEW HELPERS
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 function arrow2D(ctx,x1,y1,x2,y2,color,label){
   const dx=x2-x1,dy=y2-y1,len=Math.sqrt(dx*dx+dy*dy);if(len<3)return;
   const ux=dx/len,uy=dy/len,hw=5,hl=10;
@@ -1006,9 +1006,9 @@ function arrow2D(ctx,x1,y1,x2,y2,color,label){
   if(label){ctx.fillStyle=color;ctx.font="bold 9px -apple-system,sans-serif";ctx.textAlign="center";ctx.fillText(label,(x1+x2)/2+uy*12,(y1+y2)/2-ux*12+4);ctx.textAlign="left";}
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 // TOP VIEW CANVAS
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 function drawTopView(r){
   const canvas=document.getElementById("topViewCanvas");
   const ctx=canvas.getContext("2d");
@@ -1040,13 +1040,13 @@ function drawTopView(r){
   for(let ci=0;ci<=nCoils*2;ci++){const frac=ci/(nCoils*2),wz=spZ1+frac*(spZ2-spZ1),wx=ci%2===0?-coilW:coilW,pt=q(wx,wz);ci===0?ctx.moveTo(pt.x,pt.y):ctx.lineTo(pt.x,pt.y);}
   ctx.stroke();
   const spMid=q(0,(spZ1+spZ2)/2);ctx.fillStyle="#f7e24faa";ctx.font="7px sans-serif";ctx.textAlign="center";ctx.fillText("SPRING",spMid.x,spMid.y+3);ctx.textAlign="left";
-  // 2. Clamp (spring-loaded, +Z side — bottom of canvas)
+  // 2. Clamp (spring-loaded, +Z side - bottom of canvas)
   const cGrd=ctx.createLinearGradient(q(-clampW,0).x,0,q(clampW,0).x,0);
   cGrd.addColorStop(0,CC+"55");cGrd.addColorStop(.5,CC+"bb");cGrd.addColorStop(1,CC+"55");
   fillRect2(-clampW,clampFZ,clampW,clampBZ,cGrd,"#7a9ab8",2);
   const cMid=q(0,(clampFZ+clampBZ)/2);ctx.fillStyle=CC+"ff";ctx.font="bold 8px -apple-system,sans-serif";ctx.textAlign="center";ctx.fillText("SPRING CLAMP",cMid.x,cMid.y+3);ctx.textAlign="left";
 
-  // 2b. Datum/Locator block (fixed, −Z side — top of canvas, opposite to clamp)
+  // 2b. Datum/Locator block (fixed, ‚àíZ side - top of canvas, opposite to clamp)
   const DC="#2d3748";
   const dGrdTop=ctx.createLinearGradient(q(-clampW,datumFZ).x,0,q(clampW,datumFZ).x,0);
   dGrdTop.addColorStop(0,DC+"55");dGrdTop.addColorStop(.5,DC+"aa");dGrdTop.addColorStop(1,DC+"55");
@@ -1076,12 +1076,12 @@ function drawTopView(r){
   ctx.fillStyle=matCol+"cc";ctx.font="bold 11px -apple-system,sans-serif";ctx.textAlign="center";
   ctx.fillText(MATERIALS[state.mat].name+" Workpiece",blkCx.x,blkCx.y-6);
   ctx.fillStyle=matCol+"66";ctx.font="8px sans-serif";
-  ctx.fillText("TOP VIEW  ·  "+state.blockL+"×"+state.blockW+"×"+state.blockH+"mm  ·  X=cutting  Z=clamp",blkCx.x,blkCx.y+9);
+  ctx.fillText("TOP VIEW  ¬∑  "+state.blockL+"x"+state.blockW+"x"+state.blockH+"mm  ¬∑  X=cutting  Z=clamp",blkCx.x,blkCx.y+9);
   ctx.textAlign="left";
   // Dimension labels
   const bTop=q(0,-BD);const bBot=q(0,BD);const bLeft=q(-BW,0);const bRight=q(BW,0);
   ctx.fillStyle=matCol+"88";ctx.font="8px sans-serif";ctx.textAlign="center";
-  ctx.fillText("← "+state.blockL+"mm →",blkCx.x,bTop.y-14);
+  ctx.fillText("<- "+state.blockL+"mm ->",blkCx.x,bTop.y-14);
   ctx.textAlign="left";
   ctx.save();ctx.translate(bLeft.x-22,blkCx.y);ctx.rotate(-Math.PI/2);ctx.textAlign="center";
   ctx.fillStyle=matCol+"88";ctx.font="8px sans-serif";ctx.fillText(state.blockW+"mm",0,0);ctx.restore();
@@ -1097,17 +1097,17 @@ function drawTopView(r){
     ctx.beginPath();ctx.moveTo(rc.x-rPx,rc.y);ctx.lineTo(rc.x+rPx,rc.y);ctx.stroke();
     ctx.beginPath();ctx.moveTo(rc.x,rc.y-rPx);ctx.lineTo(rc.x,rc.y+rPx);ctx.stroke();ctx.setLineDash([]);
     ctx.fillStyle=matCol+"cc";ctx.font="bold 8px sans-serif";ctx.textAlign="center";ctx.fillText("Rod "+(i+1),rc.x,rc.y-rPx-6);
-    ctx.fillStyle=matCol+"88";ctx.font="7px sans-serif";ctx.fillText("Ø"+state.rodD+"mm",rc.x,rc.y+rPx+11);ctx.textAlign="left";
+    ctx.fillStyle=matCol+"88";ctx.font="7px sans-serif";ctx.fillText("O"+state.rodD+"mm",rc.x,rc.y+rPx+11);ctx.textAlign="left";
   });
   // 5. Contact markers on BOTH sides + force arrows
   [R1x,R2x].forEach((rx,i)=>{
     // Clamp-side contact (spring pushing from +Z)
     const cp=q(rx,clampFZ);ctx.strokeStyle="#f7e24f";ctx.lineWidth=2;ctx.beginPath();ctx.arc(cp.x,cp.y,4,0,2*Math.PI);ctx.stroke();
     ctx.fillStyle="#f7e24fbb";ctx.font="7px sans-serif";ctx.textAlign="center";ctx.fillText("clamp contact",cp.x,cp.y+13);ctx.textAlign="left";
-    // Datum-side contact (fixed datum from −Z)
+    // Datum-side contact (fixed datum from ‚àíZ)
     const dp=q(rx,datumFZ);ctx.strokeStyle="#7a9ab0";ctx.lineWidth=2;ctx.beginPath();ctx.arc(dp.x,dp.y,4,0,2*Math.PI);ctx.stroke();
     ctx.fillStyle="#7a9ab0bb";ctx.font="7px sans-serif";ctx.textAlign="center";ctx.fillText("datum contact",dp.x,dp.y-10);ctx.textAlign="left";
-    // Clamping force arrow: from clamp body toward rod (−Z direction = upward in canvas)
+    // Clamping force arrow: from clamp body toward rod (‚àíZ direction = upward in canvas)
     const from=q(rx,(clampFZ+clampBZ)/2),to=q(rx,clampFZ+1);
     arrow2D(ctx,from.x,from.y,to.x,to.y,"#a78bfa",i===0?"Fcl "+r.Fcl_per.toFixed(1)+"N":null);
     // Reaction arrow: from datum body toward rod (+Z direction = downward in canvas)
@@ -1123,7 +1123,7 @@ function drawTopView(r){
     const offX=Math.cos(loc.ang+Math.PI)*15,offY=Math.sin(loc.ang+Math.PI)*15;
     ctx.fillStyle=lc+"99";ctx.font="7px sans-serif";ctx.textAlign="center";ctx.fillText(loc.lbl,pt.x+offX,pt.y+offY+3);ctx.textAlign="left";
   });
-  ctx.fillStyle="#f7e24f88";ctx.font="8px sans-serif";ctx.textAlign="center";ctx.fillText("▼ Primary Datum (3 pts)",blkCx.x,q(0,-BD).y-14);ctx.textAlign="left";
+  ctx.fillStyle="#f7e24f88";ctx.font="8px sans-serif";ctx.textAlign="center";ctx.fillText("v Primary Datum (3 pts)",blkCx.x,q(0,-BD).y-14);ctx.textAlign="left";
   // 7. Tool top-down
   const toolWx=-BW+14,toolPt=q(toolWx,RZ);
   const toolRpx=Math.max(4,Math.min(state.diameter/2.8,20));
@@ -1134,13 +1134,13 @@ function drawTopView(r){
   const nf=Math.min(state.flutes,8);ctx.strokeStyle="#6677aa88";ctx.lineWidth=1;
   for(let fi=0;fi<nf;fi++){const a=(fi/nf)*2*Math.PI;ctx.beginPath();ctx.moveTo(toolPt.x,toolPt.y);ctx.lineTo(toolPt.x+toolRpx*Math.cos(a)*.82,toolPt.y+toolRpx*Math.sin(a)*.82);ctx.stroke();}
   ctx.fillStyle="#aabbcc";ctx.beginPath();ctx.arc(toolPt.x,toolPt.y,2,0,2*Math.PI);ctx.fill();
-  ctx.fillStyle="#8892b0";ctx.font="7px sans-serif";ctx.textAlign="center";ctx.fillText("Ø"+state.diameter+"mm",toolPt.x,toolPt.y+toolRpx+11);ctx.fillText(state.flutes+"fl",toolPt.x,toolPt.y+toolRpx+20);ctx.textAlign="left";
+  ctx.fillStyle="#8892b0";ctx.font="7px sans-serif";ctx.textAlign="center";ctx.fillText("O"+state.diameter+"mm",toolPt.x,toolPt.y+toolRpx+11);ctx.fillText(state.flutes+"fl",toolPt.x,toolPt.y+toolRpx+20);ctx.textAlign="left";
   // 8. Force arrows
   const scFc=Math.min(60/r.Fc,.10),scFf=Math.min(50/r.Ff,.09);
   arrow2D(ctx,toolPt.x+toolRpx,toolPt.y,toolPt.x+toolRpx+r.Fc*scFc,toolPt.y,"#4f8ef7","Fc "+Math.round(r.Fc)+"N");
   arrow2D(ctx,toolPt.x,toolPt.y+toolRpx,toolPt.x,toolPt.y+toolRpx+r.Ff*scFf,"#f7764f","Ff "+Math.round(r.Ff)+"N");
   const frAng=Math.atan2(r.Ff,r.Fc),frLen=Math.min(r.F_horiz*.08,55);
-  arrow2D(ctx,toolPt.x,toolPt.y,toolPt.x+Math.cos(frAng)*frLen,toolPt.y+Math.sin(frAng)*frLen,"#f7e24f","Fr⊥ "+Math.round(r.F_horiz)+"N");
+  arrow2D(ctx,toolPt.x,toolPt.y,toolPt.x+Math.cos(frAng)*frLen,toolPt.y+Math.sin(frAng)*frLen,"#f7e24f","Fr_|_ "+Math.round(r.F_horiz)+"N");
   // 9. Axes
   const axX=W-80,axY=H-50;
   arrow2D(ctx,axX,axY,axX+28,axY,"#4f8ef7",null);ctx.fillStyle="#4f8ef7";ctx.font="9px sans-serif";ctx.fillText("X",axX+30,axY+4);
@@ -1149,13 +1149,13 @@ function drawTopView(r){
   ctx.beginPath();ctx.arc(axX,axY,2,0,2*Math.PI);ctx.fillStyle="#0a0c14";ctx.fill();
   ctx.fillStyle="#f7764f";ctx.font="7px sans-serif";ctx.fillText("Y",axX-12,axY-8);
   // 10. Bottom strip
-  ctx.fillStyle=safeColor;ctx.font="bold 9px sans-serif";ctx.fillText(r.clamp_ok==="ok"?"✓ Adequate":r.clamp_ok==="warn"?"⚠ Marginal":"✗ Insufficient",10,H-9);
-  ctx.fillStyle="#8892b0";ctx.font="9px sans-serif";ctx.fillText("  "+state.n_clamps+" clamps · "+state.fixture.toUpperCase()+" · per clamp: "+Math.round(r.Fcl_per)+"N · total: "+Math.round(r.Fcl_total)+"N",105,H-9);
+  ctx.fillStyle=safeColor;ctx.font="bold 9px sans-serif";ctx.fillText(r.clamp_ok==="ok"?"‚úì Adequate":r.clamp_ok==="warn"?"[!] Marginal":"‚úó Insufficient",10,H-9);
+  ctx.fillStyle="#8892b0";ctx.font="9px sans-serif";ctx.fillText("  "+state.n_clamps+" clamps ¬∑ "+state.fixture.toUpperCase()+" ¬∑ per clamp: "+Math.round(r.Fcl_per)+"N ¬∑ total: "+Math.round(r.Fcl_total)+"N",105,H-9);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 // NATIVE CHART RENDERER
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 function drawLineChart(canvasId,xVals,datasets,xlabel,currentX){
   const canvas=document.getElementById(canvasId);if(!canvas)return;
   const ctx=canvas.getContext("2d");
@@ -1193,11 +1193,11 @@ function drawLineChart(canvasId,xVals,datasets,xlabel,currentX){
     // Dots on each curve
     datasets.forEach(ds=>{if(!ds.data||!ds.data[idx]||!isFinite(ds.data[idx]))return;const gy=mt+ph-(ds.data[idx]/yMax)*ph;ctx.fillStyle=ds.color;ctx.beginPath();ctx.arc(gx,gy,3,0,2*Math.PI);ctx.fill();});
 
-    // ── Numerical value overlay panel ─────────────────────────────────────
+    // ‚îÄ‚îÄ Numerical value overlay panel ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
     const valE=datasets.filter(ds=>ds.data&&ds.data[idx]!=null&&isFinite(ds.data[idx]));
     if(valE.length>0){
       // Format: k-notation for >=1000, 2dp for <1, integer otherwise
-      const fv=v=>!isFinite(v)?'—':v>=1000?(v/1000).toFixed(2)+'k':v>=0.1?v.toFixed(1)+'':v.toFixed(3)+'';
+      const fv=v=>!isFinite(v)?'-':v>=1000?(v/1000).toFixed(2)+'k':v>=0.1?v.toFixed(1)+'':v.toFixed(3)+'';
       const rowH=14, vPad=6, hPad=8;
       // Measure widest row
       ctx.font="bold 8px -apple-system,sans-serif";
@@ -1240,7 +1240,7 @@ function drawLineChart(canvasId,xVals,datasets,xlabel,currentX){
   datasets.forEach((ds,i)=>{const lx=ml+pw-(datasets.length-i)*56,ly=mt-6;ctx.fillStyle=ds.color;ctx.beginPath();ctx.roundRect(lx,ly-4,18,4,1);ctx.fill();ctx.fillStyle="#aab0c8";ctx.font="bold 8px -apple-system,sans-serif";ctx.textAlign="left";ctx.fillText(ds.label,lx+22,ly);});
 }
 function updateCharts(){
-  const feeds=Array.from({length:30},(_,i)=>100+i*163); // 100 → ~4900 mm/min
+  const feeds=Array.from({length:30},(_,i)=>100+i*163); // 100 -> ~4900 mm/min
   const aps=Array.from({length:25},(_,i)=>0.05+i*.4);
   drawLineChart("chartFeed",feeds,[
     {label:"Fc",color:"#4f8ef7",data:feeds.map(f=>compute({...state,feed:f}).Fc)},
@@ -1254,14 +1254,14 @@ function updateCharts(){
   ],"Depth of Cut (mm)",state.ap);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// SLIDER ↔ NUMBER INPUT SYNC
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
+// SLIDER <-> NUMBER INPUT SYNC
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 function syncSlider(el){
   const min=+el.min,max=+el.max,val=+el.value;
   el.style.setProperty("--pct",((val-min)/(max-min)*100).toFixed(1)+"%");
 }
-// Map: sliderId → numInputId
+// Map: sliderId -> numInputId
 const LINKED=[
   ["rpm","rpmNum"],["feed","feedNum"],["ap","apNum"],
   ["rake","rakeNum"],["clear","clearNum"],["mu","muNum"],
@@ -1269,7 +1269,7 @@ const LINKED=[
   ["blockL","blockLNum"],["blockW","blockWNum"],["blockH","blockHNum"],["rodL","rodLNum"],["rodD","rodDNum"],["rodSpacing","rodSpacingNum"],
   ["nClamps","nClampsNum"],["sf","sfNum"],
 ];
-// Sliders → update num inputs + call onInput
+// Sliders -> update num inputs + call onInput
 document.querySelectorAll("input[type=range]").forEach(el=>{
   syncSlider(el);
   el.addEventListener("input",()=>{
@@ -1279,7 +1279,7 @@ document.querySelectorAll("input[type=range]").forEach(el=>{
     collectState(); updateUI();
   });
 });
-// Num inputs → update sliders + call onInput
+// Num inputs -> update sliders + call onInput
 LINKED.forEach(([slId,niId])=>{
   const ni=document.getElementById(niId);
   if(!ni)return;
@@ -1296,9 +1296,9 @@ LINKED.forEach(([slId,niId])=>{
   ni.addEventListener("keydown",e=>{if(e.key==="Enter")ni.dispatchEvent(new Event("change"));});
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 // COLLECT STATE FROM INPUTS
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 function collectState(){
   const g=function(id){var e=document.getElementById(id);return e?+e.value||0:0;};
   state.rpm=g("rpm");state.feed=g("feed");state.ap=g("ap");
@@ -1309,9 +1309,9 @@ function collectState(){
   state.n_clamps=g("nClamps");state.SF=g("sf");
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 // BUTTON EVENT LISTENERS
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 document.querySelectorAll(".mat-btn").forEach(btn=>btn.addEventListener("click",()=>{
   document.querySelectorAll(".mat-btn").forEach(b=>b.classList.remove("active"));
   btn.classList.add("active");state.mat=btn.dataset.mat;updateUI();
@@ -1329,9 +1329,9 @@ document.querySelectorAll(".fix-btn").forEach(btn=>btn.addEventListener("click",
   btn.classList.add("active");state.fixture=btn.dataset.fix;updateUI();
 }));
 
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 // TOOL DEFLECTION SENSITIVITY CHARTS
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 
 // Wrapper that adds a y-axis label to drawLineChart
 function drawLineChartY(canvasId, xVals, datasets, xlabel, currentX, ylabel){
@@ -1353,39 +1353,39 @@ function drawLineChartY(canvasId, xVals, datasets, xlabel, currentX, ylabel){
 function drawDeflCharts(){
   const deflColor="#4ff7a0"; // green accent for deflection
 
-  // ── δ vs Overhang L ──────────────────────────────────────────────────────
-  const Ls=Array.from({length:30},(_,i)=>10+i*7);   // 10 → 213 mm
+  // ‚îÄ‚îÄ delta vs Overhang L ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
+  const Ls=Array.from({length:30},(_,i)=>10+i*7);   // 10 -> 213 mm
   drawLineChartY("chartDeflL", Ls,
-    [{label:"δ", color:deflColor, data:Ls.map(l=>compute({...state,overhang:l}).defl*1000)}],
-    "Overhang L (mm)", state.overhang, "δ (μm)"
+    [{label:"delta", color:deflColor, data:Ls.map(l=>compute({...state,overhang:l}).defl*1000)}],
+    "Overhang L (mm)", state.overhang, "delta (um)"
   );
 
-  // ── δ vs Spindle Speed N ─────────────────────────────────────────────────
-  // Higher N → higher vc → Taylor correction reduces kc → lower Fc → lower δ
-  const Ns=Array.from({length:30},(_,i)=>200+i*1000);  // 200 → 29200 RPM
+  // ‚îÄ‚îÄ delta vs Spindle Speed N ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
+  // Higher N -> higher vc -> Taylor correction reduces kc -> lower Fc -> lower delta
+  const Ns=Array.from({length:30},(_,i)=>200+i*1000);  // 200 -> 29200 RPM
   drawLineChartY("chartDeflN", Ns,
-    [{label:"δ", color:deflColor, data:Ns.map(n=>compute({...state,rpm:n}).defl*1000)}],
-    "Spindle Speed N (RPM)", state.rpm, "δ (μm)"
+    [{label:"delta", color:deflColor, data:Ns.map(n=>compute({...state,rpm:n}).defl*1000)}],
+    "Spindle Speed N (RPM)", state.rpm, "delta (um)"
   );
 
-  // ── δ vs Feed Rate f ─────────────────────────────────────────────────────
-  const feeds=Array.from({length:30},(_,i)=>100+i*163); // 100 → ~4900 mm/min
+  // ‚îÄ‚îÄ delta vs Feed Rate f ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
+  const feeds=Array.from({length:30},(_,i)=>100+i*163); // 100 -> ~4900 mm/min
   drawLineChartY("chartDeflF", feeds,
-    [{label:"δ", color:deflColor, data:feeds.map(f=>compute({...state,feed:f}).defl*1000)}],
-    "Feed Rate f (mm/min)", state.feed, "δ (μm)"
+    [{label:"delta", color:deflColor, data:feeds.map(f=>compute({...state,feed:f}).defl*1000)}],
+    "Feed Rate f (mm/min)", state.feed, "delta (um)"
   );
 
-  // ── δ vs Depth of Cut ap ─────────────────────────────────────────────────
-  const aps=Array.from({length:30},(_,i)=>0.05+i*0.33);  // 0.05 → 9.95 mm
+  // ‚îÄ‚îÄ delta vs Depth of Cut ap ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
+  const aps=Array.from({length:30},(_,i)=>0.05+i*0.33);  // 0.05 -> 9.95 mm
   drawLineChartY("chartDeflAp", aps,
-    [{label:"δ", color:deflColor, data:aps.map(a=>compute({...state,ap:a}).defl*1000)}],
-    "Depth of Cut (mm)", state.ap, "δ (μm)"
+    [{label:"delta", color:deflColor, data:aps.map(a=>compute({...state,ap:a}).defl*1000)}],
+    "Depth of Cut (mm)", state.ap, "delta (um)"
   );
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 // CLAMPING FORCE SENSITIVITY CHARTS
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 function drawClampCharts(){
   // Plot 3 lines per chart:
   //   Anti-slide total   "#a78bfa"
@@ -1403,21 +1403,21 @@ function drawClampCharts(){
     ];
   }
 
-  // ── Fcl vs Spindle Speed N ───────────────────────────────────────────────
+  // ‚îÄ‚îÄ Fcl vs Spindle Speed N ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
   const Ns=Array.from({length:30},(_,i)=>200+i*1000);
   drawLineChartY("chartClampN", Ns,
     clampDatasets("rpm", Ns),
     "Spindle Speed N (RPM)", state.rpm, "Fcl (N)"
   );
 
-  // ── Fcl vs Feed Rate f ───────────────────────────────────────────────────
-  const feeds=Array.from({length:30},(_,i)=>100+i*163); // 100 → ~4900 mm/min
+  // ‚îÄ‚îÄ Fcl vs Feed Rate f ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
+  const feeds=Array.from({length:30},(_,i)=>100+i*163); // 100 -> ~4900 mm/min
   drawLineChartY("chartClampF", feeds,
     clampDatasets("feed", feeds),
     "Feed Rate f (mm/min)", state.feed, "Fcl (N)"
   );
 
-  // ── Fcl vs Depth of Cut ap ───────────────────────────────────────────────
+  // ‚îÄ‚îÄ Fcl vs Depth of Cut ap ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
   const aps=Array.from({length:30},(_,i)=>0.05+i*0.33);
   drawLineChartY("chartClampAp", aps,
     clampDatasets("ap", aps),
@@ -1425,12 +1425,12 @@ function drawClampCharts(){
   );
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 // INIT
-// ─────────────────────────────────────────────────────────────────────────────
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
 try{updateUI();}catch(e){console.error("Simulator init error:",e);}
 
-// Global error display — shows any runtime JS errors as a banner in the page
+// Global error display - shows any runtime JS errors as a banner in the page
 window.onerror=function(msg,src,line,col,err){
   var b=document.createElement('div');
   b.style.cssText='position:fixed;bottom:0;left:0;right:0;background:#c0392b;color:#fff;font:12px monospace;padding:8px 14px;z-index:9999;';
