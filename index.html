@@ -61,6 +61,16 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
 /* Force & clamp cards */
 .results-strip{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .force-card{background:var(--card);border-radius:9px;padding:9px 11px;border-left:3px solid transparent;transition:all .2s}
+/* Stability Ratio Box */
+.stab-box{margin-top:10px;border-radius:11px;padding:14px 16px;border:2px solid #bf5af2;background:rgba(191,90,242,.08);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.stab-box-left{display:flex;flex-direction:column;gap:3px}
+.stab-box-title{font-size:10px;font-weight:700;letter-spacing:.08em;color:#bf5af2;text-transform:uppercase}
+.stab-box-sub{font-size:9px;color:var(--muted)}
+.stab-box-value{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:#bf5af2;line-height:1}
+.stab-box-badge{font-size:11px;font-weight:700;padding:5px 11px;border-radius:20px;white-space:nowrap}
+.stab-ok  {background:rgba(79,247,160,.15);color:#4ff7a0;border:1px solid #4ff7a040}
+.stab-warn{background:rgba(247,226,79,.15);color:#f7e24f;border:1px solid #f7e24f40}
+.stab-fail{background:rgba(247,118,79,.18);color:#f7764f;border:1px solid #f7764f40}
 .force-card.fc{border-left-color:var(--fc)}
 .force-card.ff{border-left-color:var(--ff)}
 .force-card.ft{border-left-color:var(--ft)}
@@ -315,38 +325,6 @@ canvas.scene{border-radius:7px;background:#0a0c14;display:block}
   </div>
 
   <hr class="divider"/>
-
-  <!-- Computed Forces -->
-  <div>
-    <div class="section-title">Computed Forces</div>
-    <div class="results-strip">
-      <div class="force-card fc"><div class="force-label">Cutting Force Fc</div><div class="force-value fc" id="fcVal">-</div><div class="force-unit">N</div></div>
-      <div class="force-card ff"><div class="force-label">Feed Force Ff</div><div class="force-value ff" id="ffVal">-</div><div class="force-unit">N</div></div>
-      <div class="force-card ft"><div class="force-label">Thrust Force Ft</div><div class="force-value ft" id="ftVal">-</div><div class="force-unit">N</div></div>
-      <div class="force-card fr"><div class="force-label">Resultant Fr</div><div class="force-value fr" id="frVal">-</div><div class="force-unit">N</div></div>
-    </div>
-  </div>
-
-  <hr class="divider"/>
-
-  <!-- Clamping Forces -->
-  <div>
-    <div class="section-title">Clamping Forces Required</div>
-    <div class="clamp-strip">
-      <div class="clamp-card"><div class="clamp-label">Anti-Slide / Clamp</div><div class="clamp-value" id="fclSlideVal">-</div><div class="clamp-unit">N</div></div>
-      <div class="clamp-card"><div class="clamp-label">Anti-Lift / Clamp</div><div class="clamp-value" id="fclLiftVal">-</div><div class="clamp-unit">N</div></div>
-      <div class="clamp-card"><div class="clamp-label">Required / Clamp</div><div class="clamp-value" id="fclPerVal">-</div><div class="clamp-unit">N</div></div>
-      <div class="clamp-card"><div class="clamp-label">Fixture mu</div><div class="clamp-value" id="fclMuVal">-</div><div class="clamp-unit">coeff.</div></div>
-      <div class="clamp-card total">
-        <div><div class="clamp-label">Total Clamping Force</div><div class="clamp-value total-v" id="fclTotalVal">-</div><div class="clamp-unit">N</div></div>
-        <div id="safeBadge" class="safe-badge safe-ok">[OK] Safe</div>
-      </div>
-    </div>
-  </div>
-
-  <hr class="divider"/>
-
-  <!-- Derived Parameters -->
   <div>
     <div class="section-title">Derived Parameters</div>
     <div class="stat-row"><span class="stat-key">Cutting Speed vc</span><span class="stat-val" id="vcDerived">-</span></div>
@@ -360,6 +338,12 @@ canvas.scene{border-radius:7px;background:#0a0c14;display:block}
     <div class="stat-row"><span class="stat-key">Œ∏ Fc‚ÄìFf plane</span><span class="stat-val" id="thetaCfVal">-</span></div>
     <div class="stat-row"><span class="stat-key">Œ∏ 3D (from Fc axis)</span><span class="stat-val" id="theta3dVal">-</span></div>
     <div class="stat-row"><span class="stat-key">Cutting Temp. ‚âà</span><span class="stat-val" id="tempVal">-</span></div>
+    <div class="stat-row" style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border)"><span class="stat-key" style="color:var(--accent3);font-weight:700">VIBRATION</span></div>
+    <div class="stat-row"><span class="stat-key">Natural Freq. fn</span><span class="stat-val" id="fnVal">-</span></div>
+    <div class="stat-row"><span class="stat-key">Tooth Pass Freq.</span><span class="stat-val" id="ftoothVal">-</span></div>
+    <div class="stat-row"><span class="stat-key">Dynamic Force Fd</span><span class="stat-val" id="fdVal">-</span></div>
+    <div class="stat-row"><span class="stat-key">Vib. Amplitude</span><span class="stat-val" id="vibAmpVal">-</span></div>
+    <div class="stat-row"><span class="stat-key">Stability Ratio</span><span class="stat-val" id="stabVal">-</span></div>
   </div>
 
 </div><!-- /sidebar -->
@@ -434,6 +418,60 @@ canvas.scene{border-radius:7px;background:#0a0c14;display:block}
     <div class="chart-card">
       <div class="viz-title">Clamping Force vs. Depth of Cut</div>
       <div class="chart-canvas-wrap"><canvas id="chartClampAp" width="380" height="155" style="width:100%;display:block;border-radius:5px"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Vibration Charts -->
+  <div class="chart-row-3">
+    <div class="chart-card">
+      <div class="viz-title">Vibration Force Fd vs. Spindle Speed N</div>
+      <div class="chart-canvas-wrap"><canvas id="chartVibFd" width="380" height="155" style="width:100%;display:block;border-radius:5px"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="viz-title">Vibration Frequency vs. Overhang L</div>
+      <div class="chart-canvas-wrap"><canvas id="chartVibFreq" width="380" height="155" style="width:100%;display:block;border-radius:5px"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="viz-title">Vibration Amplitude vs. Spindle Speed N</div>
+      <div class="chart-canvas-wrap"><canvas id="chartVibAmp" width="380" height="155" style="width:100%;display:block;border-radius:5px"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ‚îÄ‚îÄ Computed Forces ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ -->
+  <div class="viz-card" style="padding:18px 20px">
+    <div class="section-title" style="margin-bottom:10px">Computed Forces</div>
+    <div class="results-strip">
+      <div class="force-card fc"><div class="force-label">Cutting Force Fc</div><div class="force-value fc" id="fcVal">-</div><div class="force-unit">N</div></div>
+      <div class="force-card ff"><div class="force-label">Feed Force Ff</div><div class="force-value ff" id="ffVal">-</div><div class="force-unit">N</div></div>
+      <div class="force-card ft"><div class="force-label">Thrust Force Ft</div><div class="force-value ft" id="ftVal">-</div><div class="force-unit">N</div></div>
+      <div class="force-card fr"><div class="force-label">Resultant Fr</div><div class="force-value fr" id="frVal">-</div><div class="force-unit">N</div></div>
+    </div>
+  </div>
+
+  <!-- ‚îÄ‚îÄ Clamping Forces ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ -->
+  <div class="viz-card" style="padding:18px 20px">
+    <div class="section-title" style="margin-bottom:10px">Clamping Forces Required</div>
+    <div class="clamp-strip">
+      <div class="clamp-card"><div class="clamp-label">Anti-Slide / Clamp</div><div class="clamp-value" id="fclSlideVal">-</div><div class="clamp-unit">N</div></div>
+      <div class="clamp-card"><div class="clamp-label">Anti-Lift / Clamp</div><div class="clamp-value" id="fclLiftVal">-</div><div class="clamp-unit">N</div></div>
+      <div class="clamp-card"><div class="clamp-label">Required / Clamp</div><div class="clamp-value" id="fclPerVal">-</div><div class="clamp-unit">N</div></div>
+      <div class="clamp-card"><div class="clamp-label">Fixture mu</div><div class="clamp-value" id="fclMuVal">-</div><div class="clamp-unit">coeff.</div></div>
+      <div class="clamp-card total">
+        <div><div class="clamp-label">Total Clamping Force</div><div class="clamp-value total-v" id="fclTotalVal">-</div><div class="clamp-unit">N</div></div>
+        <div id="safeBadge" class="safe-badge safe-ok">[OK] Safe</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ‚îÄ‚îÄ Vibration Stability Ratio ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ -->
+  <div class="viz-card" style="padding:18px 20px">
+    <div class="stab-box" id="stabBox" style="margin-top:0">
+      <div class="stab-box-left">
+        <div class="stab-box-title">Vibration Stability Ratio</div>
+        <div class="stab-box-value" id="stabBoxVal">‚Äî</div>
+        <div class="stab-box-sub">f<sub>tooth</sub> / f<sub>n</sub> &nbsp;¬∑&nbsp; &lt;0.70 safe &nbsp;¬∑&nbsp; 0.70‚Äì0.90 marginal &nbsp;¬∑&nbsp; &gt;0.90 resonance risk</div>
+      </div>
+      <div id="stabBoxBadge" class="stab-box-badge stab-ok">Stable</div>
     </div>
   </div>
 
@@ -563,12 +601,47 @@ function compute(s){
   const Fcl_total=Fcl_per*s.n_clamps;
   const clamp_ok=s.SF>=1.2?"ok":s.SF>=1.05?"warn":"fail";
   const speed_warn=vc>tm.max_vc;
+
+  // ‚îÄ‚îÄ VIBRATION ANALYSIS ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
+  // Tool modelled as a cantilever beam; stiffness k = 3EI/L^3
+  const E_tool=600000; // N/mm^2 (carbide)
+  const I_vib=Math.PI*Math.pow(s.diameter,4)/64; // mm^4
+  const k_tool=Math.max(1,(3*E_tool*I_vib)/Math.pow(Math.max(s.overhang,1),3)); // N/mm
+
+  // Tool mass approximation: solid cylinder carbide (rho=14.9e-6 kg/mm^3)
+  const rho_carbide=14.9e-6; // kg/mm^3
+  const m_tool=rho_carbide*(Math.PI*Math.pow(s.diameter/2,2)*s.overhang); // kg
+
+  // Natural frequency fn (Hz) = (1/2pi) * sqrt(k/m)  [undamped]
+  const fn=m_tool>0?(1/(2*Math.PI))*Math.sqrt(k_tool/m_tool*1000):0; // *1000: N/mm -> N/m
+
+  // Tooth passing frequency f_tooth = (N * z) / 60  [Hz]
+  const f_tooth=(s.rpm*s.flutes)/60;
+
+  // Dynamic cutting force (fluctuating component driven by chip load variation)
+  // Simplified: Fd = Fc * chip_load_ratio, modulated by z and wear
+  const Fd=Fc*(0.15+0.1*s.wear)*(1+0.05*s.flutes);
+
+  // Vibration amplitude estimate: X = Fd / sqrt((k-m*omega^2)^2 + (c*omega)^2)
+  // Using damping ratio zeta = 0.05 (typical machining)
+  const zeta=0.05;
+  const omega_tooth=2*Math.PI*f_tooth;
+  const omega_n=2*Math.PI*fn;
+  const denom=Math.sqrt(Math.pow(k_tool-(m_tool/1000)*omega_tooth*omega_tooth,2)+
+              Math.pow(2*zeta*Math.sqrt(k_tool*(m_tool/1000))*omega_tooth,2));
+  const vib_amp=denom>0.001?Fd/denom:Fd/0.001; // mm
+
+  // Stability ratio: f_tooth / fn  (dangerous near 1.0 = resonance)
+  const stability_ratio=fn>0?f_tooth/fn:0;
+  const vib_ok=stability_ratio<0.7?"ok":stability_ratio<0.9?"warn":"fail";
+
   return{
     vc,kc,Fc,Ff,Ft,Fr,
     theta_ct,theta_cf,theta_3d,
     phi:phi*180/Math.PI,lambda:lambda*180/Math.PI,
     r_chip,fz,defl,Pc,mat,tm,temp,
-    F_horiz,Fcl_slide,Fcl_lift,Fcl_per,Fcl_total,mu_f,clamp_ok,speed_warn
+    F_horiz,Fcl_slide,Fcl_lift,Fcl_per,Fcl_total,mu_f,clamp_ok,speed_warn,
+    fn,f_tooth,Fd,vib_amp,stability_ratio,vib_ok,k_tool
   };
 }
 
@@ -591,6 +664,24 @@ function updateUI(){
   set("thetaCfVal",fmt(r.theta_cf,1)+"deg");
   set("theta3dVal",fmt(r.theta_3d,1)+"deg");
   set("tempVal",fmt(r.temp,0)+" degC");
+  // Vibration
+  set("fnVal",r.fn.toFixed(1)+" Hz");
+  set("ftoothVal",r.f_tooth.toFixed(1)+" Hz");
+  set("fdVal",r.Fd.toFixed(1)+" N");
+  set("vibAmpVal",r.vib_amp<0.001?(r.vib_amp*1000).toFixed(3)+" um":r.vib_amp.toFixed(4)+" mm");
+  const stabEl=document.getElementById("stabVal");
+  if(stabEl){
+    stabEl.textContent=r.stability_ratio.toFixed(3);
+    stabEl.style.color=r.vib_ok==="ok"?"#4ff7a0":r.vib_ok==="warn"?"#f7e24f":"#f7764f";
+  }
+  // Stability ratio big box
+  const stabBoxVal=document.getElementById("stabBoxVal");
+  const stabBoxBadge=document.getElementById("stabBoxBadge");
+  if(stabBoxVal) stabBoxVal.textContent=r.stability_ratio.toFixed(3);
+  if(stabBoxBadge){
+    stabBoxBadge.className="stab-box-badge "+(r.vib_ok==="ok"?"stab-ok":r.vib_ok==="warn"?"stab-warn":"stab-fail");
+    stabBoxBadge.textContent=r.vib_ok==="ok"?"Stable":r.vib_ok==="warn"?"Marginal":"Resonance Risk";
+  }
   set("kc1Disp",r.mat.kc1); set("mcDisp",r.mat.mc); set("hbDisp",r.mat.hb);
   set("tmDisp",r.tm.name);
   set("fclSlideVal",fmt(r.Fcl_slide,1)); set("fclLiftVal",fmt(r.Fcl_lift,1));
@@ -601,7 +692,7 @@ function updateUI(){
   badge.textContent=r.clamp_ok==="ok"?"[OK] Safe":r.clamp_ok==="warn"?"[!] Marginal":"[!!] Unsafe";
   const warn=document.getElementById("speedWarn");
   warn.classList.toggle("show",r.speed_warn);
-  drawScene(r); drawMerchant(r); drawClamp(r); drawTopView(r); updateCharts(); drawDeflCharts(); drawClampCharts();
+  drawScene(r); drawMerchant(r); drawClamp(r); drawTopView(r); updateCharts(); drawDeflCharts(); drawClampCharts(); drawVibCharts();
 }
 
 // ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
@@ -1380,6 +1471,46 @@ function drawDeflCharts(){
   drawLineChartY("chartDeflAp", aps,
     [{label:"delta", color:deflColor, data:aps.map(a=>compute({...state,ap:a}).defl*1000)}],
     "Depth of Cut (mm)", state.ap, "delta (um)"
+  );
+}
+
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
+// VIBRATION CHARTS
+// ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
+function drawVibCharts(){
+  const vibColor="#bf5af2"; // purple accent for vibration
+
+  // Chart 1: Dynamic Vibration Force Fd vs Spindle Speed N
+  const Ns=Array.from({length:30},(_,i)=>200+i*1000);
+  drawLineChartY("chartVibFd", Ns,
+    [{label:"Fd", color:vibColor,
+      data:Ns.map(n=>compute({...state,rpm:n}).Fd)}],
+    "Spindle Speed N (RPM)", state.rpm, "Fd (N)"
+  );
+
+  // Chart 2: Natural Freq fn AND Tooth Freq f_tooth vs Overhang L
+  // Shows where fn and f_tooth cross (resonance zone)
+  const Ls=Array.from({length:30},(_,i)=>5+i*7);
+  drawLineChartY("chartVibFreq", Ls,
+    [
+      {label:"fn",     color:vibColor,
+        data:Ls.map(l=>compute({...state,overhang:l}).fn)},
+      {label:"f_tooth",color:"#f7764f",
+        data:Ls.map(l=>compute({...state,overhang:l}).f_tooth)},
+    ],
+    "Overhang L (mm)", state.overhang, "Freq (Hz)"
+  );
+
+  // Chart 3: Vibration Amplitude vs Spindle Speed N
+  const Ns2=Array.from({length:30},(_,i)=>200+i*1000);
+  drawLineChartY("chartVibAmp", Ns2,
+    [{label:"Amp", color:"#f7e24f",
+      data:Ns2.map(n=>{
+        const r=compute({...state,rpm:n});
+        return r.vib_amp<1?r.vib_amp*1000:r.vib_amp; // show um if small, else mm
+      })}],
+    "Spindle Speed N (RPM)", state.rpm,
+    compute(state).vib_amp<1?"Amp (um)":"Amp (mm)"
   );
 }
 
